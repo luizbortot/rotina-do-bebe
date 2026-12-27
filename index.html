@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Rotina do bebê</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd84d" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#33275c" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rotina do bebê">
+<style>
+:root{color-scheme:light;--bg:#fff;--soft:#f5f2fb;--line:#e3ddf0;--ink:#2b1d4f;--dim:#675b85;--band:#ffd84d;--bandink:#2b1d4f;--dial:#fff3c2;--card:#fff;--act:#2b1d4f;--actink:#fff;--bad:#b3261e;--on:#fff;
+--sleep:#4a3aa7;--nap:#eb8a00;--feed:#d6336c;--diaper:#1876c2;--med:#0f8a72;--xixi:#eda100;--coco:#a8480f;--ambos:#0f9d8a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1c1533;--soft:#2a2144;--line:#43386a;--ink:#f5f0ff;--dim:#bdb1dc;--band:#33275c;--bandink:#fff;--dial:#271d49;--card:#2a2144;--act:#ffd84d;--actink:#2b1d4f;--bad:#ff9b92;--on:#1c1533;
+--sleep:#8f7df0;--nap:#c98500;--feed:#e0527f;--diaper:#2f92e6;--med:#199e8a;--xixi:#c98500;--coco:#a8503a;--ambos:#199e8a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1c1533;--soft:#2a2144;--line:#43386a;--ink:#f5f0ff;--dim:#bdb1dc;--band:#33275c;--bandink:#fff;--dial:#271d49;--card:#2a2144;--act:#ffd84d;--actink:#2b1d4f;--bad:#ff9b92;--on:#1c1533;
+--sleep:#8f7df0;--nap:#c98500;--feed:#e0527f;--diaper:#2f92e6;--med:#199e8a;--xixi:#c98500;--coco:#a8503a;--ambos:#199e8a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:ui-rounded,"SF Pro Rounded",-apple-system,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:32px}h2{font-size:22px}h3{font-size:17px}p{margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--med);outline-offset:2px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{height:100%;padding-top:env(safe-area-inset-top,0px);display:flex;flex-direction:column;max-width:620px;margin:auto;position:relative;background:var(--bg)}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.wrap{padding:22px 18px 30px;display:grid;gap:26px}
+.band{background:var(--band);color:var(--bandink);padding:16px 18px 24px}
+.top{display:flex;align-items:center;gap:10px;min-height:44px}.top .grow{flex:1}
+.dim{color:var(--dim)}.small{font-size:14px}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none}
+nav{display:grid;grid-template-columns:1fr 1fr 60px 1fr 1fr;align-items:center;border-top:1px solid var(--line);background:var(--bg);padding:6px 4px max(6px,env(safe-area-inset-bottom,0px))}
+nav button{min-height:50px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;color:var(--dim);border-radius:14px}
+nav button[aria-current=page]{color:var(--ink);font-weight:700}
+nav .plus{width:58px;height:58px;min-height:0;border-radius:50%;background:var(--act);color:var(--actink);justify-self:center}
+.plus svg.i{width:30px;height:30px}
+.dialbox{position:relative;width:min(100%,340px);margin:10px auto 0}
+.dialbox svg.d{display:block;width:100%;height:auto}
+.dialtxt{position:absolute;inset:27%;display:grid;align-content:center;justify-items:center;text-align:center;gap:3px}
+.dialtxt b{font:600 26px/1.05 ui-rounded,"SF Pro Rounded",sans-serif}
+.btn{min-height:50px;border-radius:25px;background:var(--act);color:var(--actink);font-weight:700;padding:0 22px;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.alt{background:var(--soft);color:var(--ink)}.btn.wide{width:100%}.btn:disabled{opacity:.55}
+.btn.sm{min-height:44px;padding:0 16px;font-size:15px}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;justify-content:center}
+.key span,.dot{display:inline-flex;align-items:center;gap:6px}
+.key i{width:11px;height:11px;border-radius:50%;background:var(--c)}
+.last{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-block:1px solid var(--line);margin-inline:-18px}
+.last div{background:var(--bg);padding:14px 18px}.last b{display:block;font:600 23px/1.2 ui-rounded,"SF Pro Rounded",sans-serif}
+.rows{list-style:none;margin:0;padding:0}
+.rows>li{border-bottom:1px solid var(--line)}
+.row{width:100%;display:flex;align-items:center;gap:12px;padding:11px 0;min-height:60px}
+.row .t{flex:1}.row .t b{display:block;font-weight:600}
+.badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--on);flex:none}
+.badge svg.i{width:22px;height:22px}
+.day{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button,.seg button{min-height:44px;padding:0 15px;border-radius:22px;background:var(--soft);font-weight:600;font-size:15px}
+.chips [aria-pressed=true],.seg [aria-pressed=true]{background:var(--act);color:var(--actink)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--soft);border-radius:24px;padding:3px}
+.seg button{text-align:center;padding:0 4px}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.seg.big3 button{min-height:62px;font-size:17px}.seg.big3{border-radius:32px}.seg.big3 button{border-radius:30px}
+.over{position:absolute;inset:env(safe-area-inset-top,0px) 0 0;z-index:5;background:var(--bg);display:flex;flex-direction:column}
+.over .body{flex:1;overflow-y:auto;padding:20px 18px 30px;display:grid;gap:22px;align-content:start}
+.over .foot{padding:12px 18px max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:grid;gap:8px}
+.head{background:var(--c,var(--band));color:var(--hc,var(--on));padding:10px 10px 18px}
+.head h1{padding:4px 8px 0;display:flex;align-items:center;gap:12px}.head h1 svg.i{width:34px;height:34px}
+label.f,.f{display:grid;gap:6px;font-weight:600}
+.dt{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+input{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;font-size:17px;-webkit-appearance:none;appearance:none}
+input::-webkit-date-and-time-value{text-align:left}
+input::placeholder{color:var(--dim);opacity:.8}
+.err{color:var(--bad);font-weight:600}.err:empty{display:none}
+.shade{position:absolute;inset:0;z-index:4;background:rgba(20,12,45,.55);display:flex;align-items:flex-end}
+.sheet{background:var(--bg);width:100%;border-radius:26px 26px 0 0;padding:20px 18px max(20px,env(safe-area-inset-bottom,0px))}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tiles button{background:var(--c);color:var(--on);border-radius:20px;padding:14px;min-height:92px;display:grid;align-content:space-between;gap:8px;font:600 20px/1.1 ui-rounded,"SF Pro Rounded",sans-serif}
+.tiles button small{display:block;font:500 14px/1.2 sans-serif;margin-top:2px}
+.tiles .full{grid-column:1/-1;min-height:70px;grid-template-columns:auto 1fr;align-items:center;gap:14px}
+.tiles svg.i{width:30px;height:30px}
+#toast{position:absolute;left:18px;right:18px;bottom:92px;z-index:9;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 16px;display:flex;align-items:center;gap:12px;min-height:50px}
+#toast span{flex:1}#toast button{font-weight:700;min-height:40px;padding:0 6px;text-decoration:underline}
+#net{background:var(--soft);padding:10px 18px;font-size:14px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
+.nums b{display:block;font:600 30px/1.1 ui-rounded,"SF Pro Rounded",sans-serif}
+.nums span{font-size:14px;color:var(--dim)}
+.sec{display:grid;gap:14px;padding-top:22px;border-top:1px solid var(--line)}
+.split{display:flex;gap:2px;height:22px}.split i{background:var(--c);border-radius:4px;min-width:4px}
+.cols{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line)}
+.cols button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}
+.cols i{display:block;width:100%;max-width:24px;background:var(--c)}.cols i:first-child{border-radius:4px 4px 0 0}
+.cols button:hover,.cols button[aria-pressed=true]{background:var(--soft)}
+.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:4px}
+.read{font-size:14px;min-height:20px;font-weight:600;margin-bottom:6px}
+.rh{display:grid;grid-template-columns:46px 1fr;gap:4px 8px;align-items:center;font-size:13px}
+.strip{position:relative;height:18px;background:var(--soft);border-radius:4px;overflow:hidden}
+.strip i{position:absolute;top:0;bottom:0;background:var(--c);border-radius:3px;min-width:2px}
+.strip i.p{width:8px;margin-left:-4px;top:2px;bottom:8px;border-radius:50%;box-shadow:0 0 0 1.5px var(--bg)}
+.strip i.q{width:4px;margin-left:-2px;top:9px;bottom:0;border-radius:1px;box-shadow:0 0 0 1px var(--bg)}
+.hrs{display:flex;justify-content:space-between;color:var(--dim)}
+.pair{display:grid;gap:14px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}.pair:last-child{margin-bottom:0}#wk{font:600 30px/1.1 ui-rounded,"SF Pro Rounded",sans-serif}
+.empty{background:var(--soft);border-radius:20px;padding:20px;display:grid;gap:8px}
+.danger{color:var(--bad);font-weight:700;min-height:44px;text-align:center;width:100%}
+.medcard{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.medcard .top{align-items:flex-start}
+@media(prefers-reduced-motion:no-preference){.over.in,.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px)}}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="net" role="status" hidden></div>
+  <main id="main"><div class="band"><h1>Rotina do bebê</h1><p style="margin-top:8px">Carregando os registros…</p></div></main>
+  <nav aria-label="Principal" id="nav"></nav>
+  <div id="sheet"></div>
+  <div id="form"></div>
+  <div id="toast" role="status" hidden></div>
+</div>
+<script>
+{
+/* ---------- ícones e tipos ---------- */
+const P={
+ feed:'<path d="M9 2h6M10 2v3M14 2v3M8 8h8l1 3v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9zM9 5h6v3H9zM7 13h4M7 17h4"/>',
+ nap:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
+ diaper:'<path d="M3 6h18v4c-5 0-7 4-7 9h-4c0-5-2-9-7-9zM3 9h4M17 9h4"/>',
+ sleep:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.500z"/>',
+ med:'<path d="M10.500 20.500a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7zM8.500 8.500l7 7"/>',
+ home:'<path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3.500 6h.01M3.500 12h.01M3.500 18h.01"/>',
+ chart:'<path d="M5 21v-8M12 21V4M19 21v-12"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+ back:'<path d="m15 5-7 7 7 7"/>',next:'<path d="m9 5 7 7-7 7"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
+ face:'<circle cx="12" cy="13" r="8"/><path d="M9 12v.01M15 12v.01M9.500 16c1.500 1.300 3.500 1.300 5 0M12 5c-2-1 0-3 1-2"/>'};
+const cv=t=>`--c:var(${T[t].v})${t==='nap'?';--on:#2b1d4f':''}`;
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const T={feed:{n:'Mamou',v:'--feed',d:'Hora da mamada'},nap:{n:'Soneca',v:'--nap',d:'Sono do dia'},diaper:{n:'Fralda',v:'--diaper',d:'Cocô, xixi ou ambos'},sleep:{n:'Dormiu',v:'--sleep',d:'Sono da noite'},med:{n:'Remédios',v:'--med',d:'Diários e esporádicos'}};
+const DI={xixi:'Xixi',coco:'Cocô',ambos:'Xixi e cocô'};
+const PE={direito:'Direito',esquerdo:'Esquerdo',ambos:'Ambos'},peito=x=>x.side==='ambos'?'Ambos os peitos':PE[x.side]?'Peito '+x.side:'';
+
+/* ---------- datas (sempre no horário local) ---------- */
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const stamp=d=>`${ymd(d)}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const now=()=>stamp(new Date()),today=()=>ymd(new Date());
+const D=s=>new Date(s.length>10?s:s+'T00:00');
+const addD=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diffD=(a,b)=>Math.round((D(b)-D(a))/864e5);
+const mins=(a,b)=>Math.round((D(b)-D(a))/6e4);
+const br=s=>s.slice(8,10)+'/'+s.slice(5,7);
+const brY=s=>br(s)+'/'+s.slice(0,4);
+const at=s=>`${br(s)} às ${s.slice(11,16)}`;
+const dur=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60);return h?`${h}h${m%60?' '+p2(m%60)+'min':''}`:`${m}min`};
+const dayName=s=>{const k=diffD(s,today());return k===0?'Hoje':k===1?'Ontem':D(s).toLocaleDateString('pt-BR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase())};
+const num=(x,d=1)=>x.toLocaleString('pt-BR',{maximumFractionDigits:d});
+const pl=(n,a,b)=>`${num(n)} ${n===1?a:b}`;
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const $=i=>document.getElementById(i);
+
+/* ---------- dados ---------- */
+const S={tab:'home',ready:false,logs:{},meds:{},baby:{},filter:'',shown:14,per:'week',ref:today(),from:addD(today(),-6),to:today(),pick:{}};
+let F=null,items=[];
+const VITD={id:'vitamina-d',name:'Vitamina D',kind:'daily',dose:'',until:null,archived:false};
+const goodDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s);
+function index(){
+  items=[];
+  for(const m in S.logs)for(const id in S.logs[m]){const x=S.logs[m][id];if(x&&T[x.type]&&goodDate(x.at))items.push({...x,id,m,end:goodDate(x.end)?x.end:null})}
+  items.sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0);
+}
+const meds=()=>{const o={'vitamina-d':VITD,...S.meds};return Object.keys(o).map(id=>({...o[id],id})).filter(m=>!m.archived&&m.name).sort((a,b)=>a.name.localeCompare(b.name))};
+// noEnd: já acordou, mas a hora não foi anotada. Não entra nas médias de horas.
+const isOpen=x=>(x.type==='nap'||x.type==='sleep')&&!x.end&&!x.noEnd;
+const till=(x,n)=>x.end||(x.noEnd?x.at:n);
+const openSleep=()=>items.find(isOpen);
+
+// Tudo fica guardado neste aparelho. Nada é enviado pela internet.
+const KEY='rotina-bebe',okDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s);
+function load(){
+  const t=localStorage.getItem(KEY);if(!t)return;
+  try{const x=JSON.parse(t);S.logs=x.logs||{};S.meds=x.meds||{};S.baby=x.baby||{}}
+  catch{localStorage.setItem(KEY+'-danificado',t);net('Os registros salvos não puderam ser lidos. Restaure uma cópia de segurança em Dados do bebê.')}
+}
+// Grava primeiro; só muda a tela se a gravação deu certo.
+async function commit(next){
+  localStorage.setItem(KEY,JSON.stringify({logs:S.logs,meds:S.meds,baby:S.baby,...next}));
+  Object.assign(S,next);changed();
+}
+const putItems=(m,patch)=>{const o={...S.logs[m],...patch};for(const k in o)if(!o[k])delete o[k];return commit({logs:{...S.logs,[m]:o}})};
+// Várias mudanças numa gravação só: [{id,x}], com x=null para apagar.
+const putMany=l=>{const logs={...S.logs};for(const{id,x}of l){for(const m in logs)if(logs[m][id]){logs[m]={...logs[m]};delete logs[m][id]}if(x)logs[x.at.slice(0,7)]={...logs[x.at.slice(0,7)],[id]:x}}return commit({logs})};
+const putMed=({id,...x})=>commit({meds:{...S.meds,[id]:x}});
+const putBaby=x=>commit({baby:{...S.baby,...x}});
+const limit=p=>p;
+const why=e=>e?.name==='QuotaExceededError'?'O espaço do aparelho para este app acabou. Faça uma cópia de segurança.':'Não foi possível salvar neste aparelho. Se estiver em aba privada, abra o app fora dela.';
+const net=t=>{$('net').hidden=!t;$('net').textContent=t||''};
+function changed(){index();S.ready=true;render()}
+
+/* ---------- cópia de segurança ---------- */
+async function backup(){
+  const name=`rotina-do-bebe-${today()}.json`,file=new File([JSON.stringify({app:'rotina-do-bebe',logs:S.logs,meds:S.meds,baby:S.baby})],name,{type:'application/json'});
+  if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[file]})){
+    try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')toast('Não foi possível gerar a cópia');return}
+  }else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+  try{await putBaby({saved:today()})}catch{}
+  if(F?.mode==='baby')drawForm();toast('Cópia gerada');
+}
+// Junta a cópia com o que já existe: nada do aparelho é apagado.
+async function restore(file){
+  try{
+    const x=JSON.parse(await file.text());if(x.app!=='rotina-do-bebe'||typeof x.logs!=='object')throw 0;
+    const logs={...S.logs},ms={...S.meds};let n=0;
+    for(const m in x.logs)if(/^\d{4}-\d\d$/.test(m))for(const id in x.logs[m]){const i=x.logs[m][id];if(i&&T[i.type]&&goodDate(i.at)){for(const k in logs)if(logs[k][id]&&k!==m){logs[k]={...logs[k]};delete logs[k][id]}logs[m]={...logs[m],[id]:i};n++}}
+    for(const id in x.meds||{}){const m=x.meds[id];if(m?.name)ms[id]={name:String(m.name),dose:String(m.dose||''),kind:m.kind==='daily'?'daily':'sporadic',until:okDate(m.until)?m.until:null,archived:!!m.archived}}
+    const b=x.baby||{};await commit({logs,meds:ms,baby:{...S.baby,name:S.baby.name||String(b.name||''),birth:S.baby.birth||(okDate(b.birth)?b.birth:'')}});
+    F=null;drawForm();net('');toast(`${pl(n,'registro restaurado','registros restaurados')}`);
+  }catch(e){if($('err'))$('err').textContent=e?.name==='QuotaExceededError'?why(e):'Esse arquivo não é uma cópia do Rotina do bebê.'}
+}
+
+function start(){
+  try{load()}catch{net('Este navegador não deixa guardar dados. Abra o app fora da aba privada.')}
+  changed();
+  navigator.storage?.persist?.().catch(()=>{});
+  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+addEventListener('storage',e=>{if(e.key===KEY){load();changed()}});
+
+/* ---------- textos de um registro ---------- */
+function desc(x){
+  if(x.type==='feed')return['Mamou',peito(x)];
+  if(x.type==='diaper')return['Fralda',DI[x.kind]||''];
+  if(x.type==='med')return[x.name||'Remédio',x.dose||''];
+  const n=x.type==='nap'?'Soneca':'Sono da noite';
+  if(!x.end)return[n,x.noEnd?`Hora de acordar não anotada${x.wakes?`, acordou ${pl(x.wakes,'vez','vezes')} na madrugada`:''}`:'Ainda dormindo'];
+  return[n,`${dur(mins(x.at,x.end))}, acordou ${at(x.end)}${x.wakes?`, acordou ${pl(x.wakes,'vez','vezes')} no meio`:''}`];
+}
+const row=x=>{const[a,b]=desc(x);return`<li><button class="row" data-a="edit" data-id="${E(x.id)}"><span class="badge" style="${cv(x.type)}">${ic(x.type)}</span><span class="t"><b>${E(a)}</b><span class="small dim">${E(b)}${b&&x.note?'. ':''}${E(x.note)}</span></span><span class="small" style="text-align:right">${br(x.at)}<br><b>${E(x.at.slice(11))}</b></span></button></li>`};
+const age=()=>{const b=S.baby.birth;if(!b||b>today())return'';const n=diffD(b,today());if(n<60)return pl(n,'dia','dias');const a=D(b),t=new Date();let m=(t.getFullYear()-a.getFullYear())*12+t.getMonth()-a.getMonth();if(t.getDate()<a.getDate())m--;return m<24?pl(m,'mês','meses'):`${Math.floor(m/12)} anos`};
+
+/* ---------- relógio de 24 horas ---------- */
+const xy=(m,r)=>{const a=(m/1440)*2*Math.PI+Math.PI/2;return[(150+r*Math.cos(a)).toFixed(1),(150+r*Math.sin(a)).toFixed(1)]};
+const mod=s=>+s.slice(11,13)*60+ +s.slice(14,16);
+function arc(a,b,r,w,c){
+  let len=Math.min(1438,Math.max(3,mins(a,b)));const s=mod(a),[x,y]=xy(s,r),[u,v]=xy(s+len,r);
+  return`<path d="M${x} ${y}A${r} ${r} 0 ${len>720?1:0} 1 ${u} ${v}" fill="none" stroke="var(${c})" stroke-width="${w}" stroke-linecap="butt"/>`;
+}
+function dial(){
+  const n=now(),d0=new Date();d0.setDate(d0.getDate()-1);const lo=stamp(d0);
+  const inn=items.filter(x=>x.at<=n&&((x.end||(isOpen(x)?n:x.at))>lo));
+  const sl=inn.filter(x=>x.type==='nap'||x.type==='sleep').map(x=>arc(x.at<lo?lo:x.at,till(x,n)<n?till(x,n):n,120,28,T[x.type].v)).join('');
+  const pts=inn.filter(x=>x.at>lo&&!['nap','sleep'].includes(x.type)).map(x=>{const[a,b]=xy(mod(x.at),x.type==='feed'?120:93);return`<circle cx="${a}" cy="${b}" r="${x.type==='feed'?8:5.500}" fill="var(${T[x.type].v})" stroke="var(--dial)" stroke-width="2"/>`}).join('');
+  const ticks=Array.from({length:24},(_,h)=>{const[a,b]=xy(h*60,138),[c,d]=xy(h*60,h%6?141:145);return`<path d="M${a} ${b}L${c} ${d}" stroke="var(--bandink)" stroke-width="1.500" opacity=".6"/>`}).join('');
+  const[a,b]=xy(mod(n),104),[c,d]=xy(mod(n),146);
+  const o=openSleep(),lastEnd=items.filter(x=>x.end&&x.end<=n).map(x=>x.end).sort().pop();
+  const txt=o?`<span class="small">${o.type==='nap'?'Na soneca há':'Dormindo há'}</span><b>${dur(mins(o.at,n))}</b><span class="small">desde ${at(o.at)}</span>`
+    :lastEnd&&mins(lastEnd,n)<1440?`<span class="small">Acordado há</span><b>${dur(mins(lastEnd,n))}</b><span class="small">desde ${at(lastEnd)}</span>`
+    :`<b>${n.slice(11)}</b><span class="small">${br(n)}</span>`;
+  return`<div class="dialbox"><svg class="d" viewBox="-14 -14 328 328" role="img" aria-label="Relógio com as últimas 24 horas do bebê"><circle cx="150" cy="150" r="138" fill="var(--dial)"/><circle cx="150" cy="150" r="83" fill="var(--band)"/>${ticks}${sl}${pts}<path d="M${a} ${b}L${c} ${d}" stroke="var(--bandink)" stroke-width="4" stroke-linecap="round"/><g font-size="13" font-weight="600" fill="var(--bandink)" text-anchor="middle"><text x="150" y="1">12h</text><text x="150" y="309">0h</text><text x="-2" y="154">6h</text><text x="301" y="154">18h</text></g></svg><div class="dialtxt">${txt}</div></div>`;
+}
+const key=(...a)=>`<div class="key">${a.map(([n,c])=>`<span><i style="--c:var(${c})"></i>${n}</span>`).join('')}</div>`;
+
+/* ---------- telas ---------- */
+function home(){
+  const n=now(),t=today(),o=openSleep(),last=k=>items.find(x=>x.type===k&&x.at<=n);
+  const f=last('feed'),d=last('diaper');
+  const due=meds().filter(m=>m.kind==='daily'?(!m.until||m.until>=t):(m.until&&m.until>=t));
+  const rec=items.filter(x=>x.at.slice(0,10)===t||(x.end&&x.end.slice(0,10)===t)||isOpen(x));
+  return`<div class="band"><div class="top"><div class="grow"><h1>${E(S.baby.name||'Rotina do bebê')}</h1>${age()?`<p class="small" style="margin-top:4px">${age()}</p>`:''}</div><button class="icon" data-a="baby" aria-label="Dados do bebê">${ic('face')}</button></div>
+  ${dial()}
+  <div style="margin-top:12px">${key(['Noite','--sleep'],['Soneca','--nap'],['Mamou','--feed'],['Fralda','--diaper'],['Remédio','--med'])}</div>
+  ${o?`<button class="btn wide" style="margin-top:16px" data-a="wake" data-id="${E(o.id)}">Acordou agora</button>`:''}</div>
+  <div class="wrap">
+  <div class="last" style="margin-top:-22px;border-top:0"><div><span class="small dim">Última mamada</span><b>${f?`há ${dur(mins(f.at,n))}`:'Sem registro'}</b><span class="small dim">${f?at(f.at)+(peito(f)?`, ${peito(f).toLowerCase()}`:''):''}</span></div><div><span class="small dim">Última fralda</span><b>${d?`há ${dur(mins(d.at,n))}`:'Sem registro'}</b><span class="small dim">${d?`${at(d.at)}, ${(DI[d.kind]||'').toLowerCase()}`:''}</span></div></div>
+  ${due.length?`<section><h2>Remédios de hoje</h2><ul class="rows">${due.map(m=>{const g=items.filter(x=>x.type==='med'&&x.medId===m.id&&x.at.slice(0,10)===t);return`<li><div class="row"><span class="t"><b>${E(m.name)}</b><span class="small dim">${g.length?`Dado ${g.map(x=>at(x.at)).reverse().join(' e ')}`:'Ainda não registrado hoje'}${m.until?`. Até ${brY(m.until)}`:''}</span></span><button class="btn sm ${g.length?'alt':''}" data-a="give" data-id="${E(m.id)}">${g.length?'Dar de novo':'Registrar'}</button></div></li>`}).join('')}</ul></section>`:''}
+  <section><h2>Hoje, ${br(t)}</h2>${rec.length?`<ul class="rows">${rec.map(row).join('')}</ul>`:`<div class="empty" style="margin-top:12px"><h3>Nenhum registro hoje</h3><p class="dim">Toque no botão + para anotar uma mamada, soneca, fralda, sono ou remédio.</p></div>`}</section></div>`;
+}
+function hist(){
+  const l=items.filter(x=>!S.filter||x.type===S.filter),g={};l.forEach(x=>(g[x.at.slice(0,10)]??=[]).push(x));
+  const k=Object.keys(g).sort().reverse();
+  return`<div class="wrap"><h1>Histórico</h1><div class="chips">${[['','Tudo'],['feed','Mamadas'],['nap','Sonecas'],['sleep','Noites'],['diaper','Fraldas'],['med','Remédios']].map(([v,n])=>`<button data-a="filter" data-v="${v}" aria-pressed="${S.filter===v}">${n}</button>`).join('')}</div>
+  ${k.length?k.slice(0,S.shown).map(d=>`<section><div class="day"><h2>${dayName(d)}</h2><span class="dim small">${brY(d)}</span></div><ul class="rows">${g[d].map(row).join('')}</ul></section>`).join(''):`<div class="empty"><h3>Nada por aqui ainda</h3><p class="dim">Os registros aparecem separados por dia. Toque em um deles para corrigir ou apagar.</p></div>`}
+  ${k.length>S.shown?'<button class="btn alt wide" data-a="more">Mostrar dias anteriores</button>':''}</div>`;
+}
+function medsTab(){
+  const t=today(),card=m=>{const l=items.find(x=>x.type==='med'&&x.medId===m.id),over=m.until&&m.until<t;return`<div class="medcard"><div class="top"><div class="grow"><h3>${E(m.name)}</h3><p class="small dim">${m.dose?E(m.dose):'Quantidade não informada'}</p><p class="small ${over?'err':'dim'}">${m.until?(over?`Prazo terminou em ${brY(m.until)}`:`Até ${brY(m.until)}`):'Sem prazo para terminar'}</p><p class="small dim">${l?`Última vez: ${at(l.at)}`:'Nenhuma dose registrada'}</p></div><button class="icon" data-a="medEdit" data-id="${E(m.id)}" aria-label="Editar ${E(m.name)}">${ic('edit')}</button></div><div class="chips"><button class="btn sm" style="background:var(--act);color:var(--actink)" data-a="give" data-id="${E(m.id)}">Registrar dose</button>${m.until?`<button data-a="medEdit" data-id="${E(m.id)}">${over?'Estender prazo':'Alterar prazo'}</button>`:''}</div></div>`};
+  const a=meds(),d=a.filter(m=>m.kind==='daily'),s=a.filter(m=>m.kind!=='daily').sort((x,y)=>(y.until||'9')<(x.until||'9')?-1:1);
+  return`<div class="wrap"><h1>Remédios</h1><section><h2>Diários</h2>${d.map(card).join('')||'<p class="dim" style="margin-top:8px">Nenhum remédio diário.</p>'}<button class="btn alt wide" style="margin-top:14px" data-a="medNew" data-v="daily">${ic('plus')}Novo diário</button></section>
+  <section><h2>Esporádicos</h2>${s.map(card).join('')||'<p class="dim" style="margin-top:8px">Para remédios dados só por um período ou por algum motivo.</p>'}<button class="btn alt wide" style="margin-top:14px" data-a="medNew" data-v="sporadic">${ic('plus')}Novo esporádico</button></section></div>`;
+}
+
+/* ---------- estatísticas ---------- */
+// A noite pertence ao dia em que o bebê acorda: início + 12 horas.
+const nightKey=s=>{const d=D(s);d.setHours(d.getHours()+12);return ymd(d)};
+function range(){
+  if(S.per==='custom')return[S.from,S.to];
+  const n={day:1,week:7,month:30}[S.per];return[addD(S.ref,1-n),S.ref];
+}
+function calc(a,b,all=items,n=now()){
+  const t=n.slice(0,10),h=+n.slice(11,13),inR=k=>k>=a&&k<=b,days=[];
+  for(let k=a;k<=b;k=addD(k,1))days.push(k);
+  const by=(l,val)=>{const o={};l.forEach(x=>{const k=x.at.slice(0,10);o[k]=(o[k]||0)+val(x)});return o};
+  const L=k=>all.filter(x=>x.type===k&&inR(x.at.slice(0,10)));
+  // Hoje fica fora das médias por dia, a não ser que o período seja só hoje.
+  const avg=o=>{const k=Object.keys(o),u=k.filter(x=>x<t),q=u.length?u:k;return q.length?q.reduce((s,x)=>s+o[x],0)/q.length:null};
+  const naps=L('nap').filter(x=>!isOpen(x)),napX=new Set(naps.filter(x=>!x.end).map(x=>x.at.slice(0,10))),feeds=L('feed'),dia=L('diaper'),md=L('med');
+  const N={};
+  all.filter(x=>x.type==='sleep').forEach(x=>{const k=nightKey(x.at);if(!inR(k))return;const g=N[k]??={m:0,parts:0,w:0,open:false};if(x.end)g.m+=mins(x.at,x.end);else if(x.noEnd)g.part=true;else g.open=true;g.parts++;g.w+=+x.wakes||0});
+  for(const k in N)if(N[k].open||(k===nightKey(n)&&!(h>=5&&h<12)))delete N[k];
+  const nk=Object.keys(N),nights={};nk.forEach(k=>{if(!N[k].part)nights[k]=N[k].m});const kn=Object.keys(nights);
+  const wk=k=>N[k].parts-1+N[k].w,direct=nk.filter(k=>wk(k)===0).length;
+  const napD=by(naps.filter(x=>x.end&&!napX.has(x.at.slice(0,10))),x=>mins(x.at,x.end)),feedD=by(feeds,()=>1),diaD=by(dia,()=>1);
+  const fs=feeds.map(x=>x.at).sort(),gaps=fs.slice(1).map((x,i)=>mins(fs[i],x)).filter(g=>g>0&&g<720);
+  const sides={};for(const k in PE)sides[k]=feeds.filter(x=>x.side===k).length;
+  const cnt=k=>dia.filter(x=>x.kind===k).length;
+  return{days,sides,napX:napX.size,naps,napD,napAvg:avg(napD),napCnt:avg(by(naps,()=>1)),nights,nN:nk.length,direct,woke:nk.length-direct,known:kn.length,nightAvg:kn.length?kn.reduce((s,k)=>s+nights[k],0)/kn.length:null,wakes:nk.reduce((s,k)=>s+wk(k),0),feeds,feedD,feedAvg:avg(feedD),gap:gaps.length?gaps.reduce((s,x)=>s+x,0)/gaps.length:null,dia,diaD,diaAvg:avg(diaD),kinds:{xixi:cnt('xixi'),coco:cnt('coco'),ambos:cnt('ambos')},md};
+}
+// Barras por dia; períodos longos viram médias por semana ou por mês.
+function bars(id,days,series,fmt){
+  const step=days.length<=31?1:days.length<=217?7:30,B=[];
+  for(let i=0;i<days.length;i+=step){const g=days.slice(i,i+step);B.push({a:g[0],b:g[g.length-1],v:series.map(s=>{const q=g.filter(k=>series.some(z=>z.o[k]!=null));return q.length?q.reduce((x,k)=>x+(s.o[k]||0),0)/q.length:0})})}
+  const mx=Math.max(...B.map(x=>x.v.reduce((s,y)=>s+y,0)),.001),sel=S.pick[id];
+  const say=x=>`${x.a===x.b?br(x.a):br(x.a)+' a '+br(x.b)+' (média)'}: ${x.v.some(v=>v)?series.map((s,i)=>x.v[i]?`${series.length>1?s.n.toLowerCase()+' ':''}${fmt(x.v[i])}`:'').filter(Boolean).join(', '):'sem registro'}`;
+  const cur=B.find(x=>x.a===sel);
+  return`<div><p class="read">${cur?E(say(cur)):`<span class="dim" style="font-weight:400">Maior: ${fmt(mx)}. Toque em uma barra para ver o valor.</span>`}</p><div class="cols">${B.map(x=>`<button data-a="pick" data-v="${id}" data-id="${x.a}" aria-pressed="${sel===x.a}" aria-label="${E(say(x))}">${x.v.map((v,i)=>v?`<i style="--c:var(${series[i].c});height:${(v/mx*100).toFixed(1)}%"></i>`:'').reverse().join('')}</button>`).join('')}</div><div class="ax"><span>${br(days[0])}</span><span>${br(days[days.length-1])}</span></div></div>`;
+}
+function rhythm(days){
+  const l=days.filter(k=>k<=today()).slice(-31).reverse(),n=now();
+  return`<div class="rh"><span></span><div class="hrs"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>${l.map(k=>{
+    const s=k+'T00:00',e=addD(k,1)+'T00:00',pc=x=>(Math.min(1440,Math.max(0,mins(s,x)))/14.4);
+    const seg=items.filter(x=>(x.type==='nap'||x.type==='sleep')&&x.at<e&&x.at<=n&&till(x,n)>=s).map(x=>{const a=pc(x.at),b=pc(till(x,n));return`<i style="--c:var(${T[x.type].v});left:${a}%;width:${b-a}%"></i>`}).join('');
+    const pt=items.filter(x=>(x.type==='feed'||x.type==='diaper')&&x.at>=s&&x.at<e).map(x=>`<i class="${x.type==='feed'?'p':'q'}" style="--c:var(${T[x.type].v});left:${pc(x.at)}%"></i>`).join('');
+    return`<span class="dim">${br(k)}</span><div class="strip">${seg}${pt}</div>`}).join('')}</div>`;
+}
+const N=(v,l)=>`<div><b>${v??'–'}</b><span>${l}</span></div>`;
+function medStats(c,a,b){
+  const g={};c.md.forEach(x=>(g[x.medId||x.name]??=[]).push(x));const t=today();
+  return Object.entries(g).map(([id,l])=>{
+    const m=meds().find(y=>y.id===id),dd=new Set(l.map(x=>x.at.slice(0,10)));let s='';
+    if(m?.kind==='daily'){const first=items.filter(x=>x.type==='med'&&x.medId===id).pop().at.slice(0,10);
+      const lo=first>a?first:a;let hi=[b,m.until||b,t].sort()[0];if(hi===t&&!dd.has(t)&&hi>lo)hi=addD(t,-1);
+      const all=diffD(lo,hi)+1;if(all>0)s=`Dado em ${[...dd].filter(k=>k<=hi).length} de ${pl(all,'dia','dias')}`}
+    return{name:m?.name||l[0].name,n:l.length,s:s||`Dado em ${pl(dd.size,'dia','dias')}`}});
+}
+function stats(){
+  const[a,b]=range(),c=calc(a,b),any=c.naps.length||c.nN||c.feeds.length||c.dia.length||c.md.length,one=c.days.length===1,ms=medStats(c,a,b);
+  const k=c.kinds;
+  return`<div class="wrap"><h1>Estatísticas</h1><div style="display:grid;gap:12px"><div class="seg">${[['day','Dia'],['week','Semana'],['month','Mês'],['custom','Datas']].map(([v,n])=>`<button data-a="per" data-v="${v}" aria-pressed="${S.per===v}">${n}</button>`).join('')}</div>
+  ${S.per==='custom'?`<div class="dt" style="grid-template-columns:1fr 1fr"><label class="f small">De<input type="date" id="from" value="${S.from}" max="${S.to}"></label><label class="f small">Até<input type="date" id="to" value="${S.to}" min="${S.from}" max="${today()}"></label></div>`
+  :`<div class="top"><button class="icon" data-a="shift" data-v="-1" aria-label="Período anterior">${ic('back')}</button><b class="grow" style="text-align:center">${one?`${dayName(a)}, ${brY(a)}`:`${br(a)} a ${brY(b)}`}</b><button class="icon" data-a="shift" data-v="1" aria-label="Próximo período" ${b>=today()?'disabled style="opacity:.3"':''}>${ic('next')}</button></div>`}</div>
+  ${!any?`<div class="empty"><h3>Sem registros nesse período</h3><p class="dim">Escolha outras datas ou comece a anotar pelo botão +.</p></div>`:`
+  <section style="display:grid;gap:12px"><h2>Ritmo do dia</h2>${rhythm(c.days)}${key(['Noite','--sleep'],['Soneca','--nap'],['Mamou','--feed'],['Fralda','--diaper'])}</section>
+  <section class="sec"><h2>Sono da noite</h2><div class="nums">${N(c.nightAvg!=null?dur(c.nightAvg):null,one?'dormidas na noite':'em média por noite')}${N(c.nN?num(c.wakes):null,'despertares no total')}</div>
+  ${c.nN?`<div class="split" role="img" aria-label="${c.direct} noites direto, ${c.woke} com despertar">${c.direct?`<i style="--c:var(--sleep);flex:${c.direct}"></i>`:''}${c.woke?`<i style="--c:var(--nap);flex:${c.woke}"></i>`:''}</div><div class="nums"><div><b>${c.direct}</b>${`<span class="dot"><i style="width:10px;height:10px;border-radius:50%;background:var(--sleep)"></i>${c.direct===1?'noite direto':'noites direto'}</span>`}</div><div><b>${c.woke}</b><span class="dot"><i style="width:10px;height:10px;border-radius:50%;background:var(--nap)"></i>${c.woke===1?'noite acordando':'noites acordando'}</span></div></div>${one||!c.known?'':bars('night',c.days,[{n:'Noite',c:'--sleep',o:c.nights}],dur)}`:''}
+  <p class="small dim">Cada noite conta no dia em que o bebê acordou. É “direto” quando há um só sono, sem despertar no meio.${c.nN>c.known?` ${pl(c.nN-c.known,'noite está','noites estão')} fora da média de horas porque a hora de acordar não foi anotada.`:''}</p></section>
+  <section class="sec"><h2>Sonecas</h2><div class="nums">${N(c.napAvg!=null?dur(c.napAvg):null,one?'de soneca no dia':'em média por dia')}${N(c.napCnt!=null?num(c.napCnt):null,one?'sonecas no dia':'sonecas por dia')}</div>${one||!Object.keys(c.napD).length?'':bars('nap',c.days,[{n:'Sonecas',c:'--nap',o:c.napD}],dur)}${c.napX?`<p class="small dim">${pl(c.napX,'dia ficou','dias ficaram')} fora da média de horas porque alguma soneca não tem a hora de acordar.</p>`:''}</section>
+  <section class="sec"><h2>Mamadas</h2><div class="nums">${N(c.feedAvg!=null?num(c.feedAvg):null,one?'mamadas no dia':'mamadas por dia')}${N(c.gap!=null?dur(c.gap):null,'intervalo médio')}</div>${Object.values(c.sides).some(Boolean)?`<div class="nums" style="grid-template-columns:repeat(3,1fr)">${N(c.sides.direito,'peito direito')}${N(c.sides.esquerdo,'peito esquerdo')}${N(c.sides.ambos,'ambos')}</div>`:''}${one||!c.feeds.length?'':bars('feed',c.days,[{n:'Mamadas',c:'--feed',o:c.feedD}],x=>num(x))}</section>
+  <section class="sec"><h2>Fraldas</h2><div class="nums">${N(c.diaAvg!=null?num(c.diaAvg):null,one?'trocas no dia':'trocas por dia')}${N(c.dia.length?c.dia.length:null,'trocas no período')}</div>${c.dia.length?`<div class="split" role="img" aria-label="${k.xixi} de xixi, ${k.coco} de cocô, ${k.ambos} de ambos">${Object.keys(k).filter(x=>k[x]).map(x=>`<i style="--c:var(--${x});flex:${k[x]}"></i>`).join('')}</div>${key([`Xixi: ${k.xixi}`,'--xixi'],[`Cocô: ${k.coco}`,'--coco'],[`Ambos: ${k.ambos}`,'--ambos'])}`:''}${one||!c.dia.length?'':bars('dia',c.days,['xixi','coco','ambos'].map(q=>{const o={};c.dia.filter(x=>x.kind===q).forEach(x=>{const d=x.at.slice(0,10);o[d]=(o[d]||0)+1});return{n:q==='coco'?'Cocô':q==='xixi'?'Xixi':'Ambos',c:'--'+q,o}}),x=>num(x))}</section>
+  <section class="sec"><h2>Remédios</h2>${ms.length?`<ul class="rows">${ms.map(m=>`<li><div class="row"><span class="t"><b>${E(m.name)}</b><span class="small dim">${m.s}</span></span><b>${pl(m.n,'dose','doses')}</b></div></li>`).join('')}</ul>`:'<p class="dim">Nenhuma dose nesse período.</p>'}</section>
+  <div style="display:grid;gap:10px"><p class="small dim">As médias por dia usam só os dias com registro daquele tipo e deixam o dia de hoje de fora, porque ele ainda não acabou.</p><button class="btn alt wide" data-a="copy">Copiar resumo para o pediatra</button></div>`}</div>`;
+}
+function summary(){
+  const[a,b]=range(),c=calc(a,b),k=c.kinds,o=[`${S.baby.name||'Bebê'}: ${a===b?brY(a):brY(a)+' a '+brY(b)}`];
+  if(c.nN)o.push(`Noite: ${c.nightAvg!=null?`média de ${dur(c.nightAvg)}; `:''}${c.direct} direto e ${c.woke} acordando`);
+  if(c.napAvg!=null)o.push(`Sonecas: ${dur(c.napAvg)} por dia, ${num(c.napCnt)} sonecas por dia`);
+  if(c.feedAvg!=null)o.push(`Mamadas: ${num(c.feedAvg)} por dia${c.gap!=null?`, intervalo médio de ${dur(c.gap)}`:''}${Object.values(c.sides).some(Boolean)?` (direito ${c.sides.direito}, esquerdo ${c.sides.esquerdo}, ambos ${c.sides.ambos})`:''}`);
+  if(c.diaAvg!=null)o.push(`Fraldas: ${num(c.diaAvg)} por dia (xixi ${k.xixi}, cocô ${k.coco}, ambos ${k.ambos})`);
+  medStats(c,a,b).forEach(m=>o.push(`${m.name}: ${pl(m.n,'dose','doses')}. ${m.s}`));
+  return o.join('\n');
+}
+
+/* ---------- desenhar ---------- */
+function nav(){$('nav').innerHTML=[['home','Hoje','home'],['hist','Histórico','list'],0,['meds','Remédios','med'],['stats','Estatísticas','chart']].map(x=>x?`<button data-a="tab" data-v="${x[0]}" ${S.tab===x[0]?'aria-current="page"':''}>${ic(x[2])}${x[1]}</button>`:`<button class="plus" data-a="add" aria-label="Adicionar atividade">${ic('plus')}</button>`).join('')}
+function render(){
+  if(!S.ready)return;
+  if(document.activeElement?.closest?.('#main input'))return;
+  const m=$('main'),y=m.scrollTop;m.innerHTML={home,hist,meds:medsTab,stats}[S.tab]();m.scrollTop=y;nav();
+}
+const go=t=>{S.tab=t;render();$('main').scrollTop=0};
+function sheet(on){
+  $('sheet').innerHTML=on?`<div class="shade" data-a="shade"><div class="sheet" role="dialog" aria-modal="true" aria-label="Adicionar atividade"><div class="top"><h2 class="grow">O que aconteceu?</h2><button class="btn alt sm" data-a="close">Fechar</button></div><div class="tiles">${['feed','diaper','nap','sleep','med'].map(k=>`<button class="${k==='med'?'full':''}" style="${cv(k)}" data-a="new" data-v="${k}">${ic(k)}<span>${T[k].n}<small>${T[k].d}</small></span></button>`).join('')}</div></div></div>`:'';
+  if(on)$('sheet').querySelector('.tiles button').focus({preventScroll:true});
+}
+let tt;
+function toast(t,undo){const e=$('toast');e.innerHTML=`<span>${E(t)}</span>`;if(undo){const b=document.createElement('button');b.textContent='Desfazer';b.onclick=()=>{e.hidden=true;undo()};e.append(b)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?7000:3000)}
+
+/* ---------- noite: pares de linhas Dormiu / Acordou ---------- */
+// Cada par é um registro de sono; a tela mostra todos os da mesma noite.
+const bare=({id,m,...x})=>x;
+const seg=x=>({id:x?.id||uid(),old:x||null,a:{d:x?x.at.slice(0,10):'',t:x?x.at.slice(11):'',fix:!!x},e:{d:x?.end?.slice(0,10)||'',t:x?.end?.slice(11)||'',fix:!!x?.end},noEnd:!!x?.noEnd});
+const full=v=>v.d&&v.t?v.d+'T'+v.t:null,blank=v=>!v.d&&!v.t;
+const setV=(v,s)=>{v.d=s.slice(0,10);v.t=s.slice(11);v.fix=true};
+function nightForm(recs,o={}){
+  const l=recs.map(seg),notes=[...new Set(recs.map(x=>x.note).filter(Boolean))].join('. ');
+  if(o.wake){const q=l.find(x=>x.id===o.wake);if(q)setV(q.e,now())}
+  if(o.add){const q=seg();setV(q.a,now());l.push(q)}
+  F={mode:'log',type:'sleep',segs:l,note:notes,note0:notes,extra:recs.reduce((n,x)=>n+(+x.wakes||0),0),had:recs.length,edit:!!o.edit};
+  tail();openForm(F);
+}
+const nightOf=k=>items.filter(x=>x.type==='sleep'&&nightKey(x.at)===k).reverse();
+// Depois de um "Acordou em" preenchido há sempre um par vazio.
+function tail(){
+  const l=F.segs;let q=l[l.length-1];
+  while(l.length>1&&blank(q.a)&&blank(q.e)&&!full(l[l.length-2].e)&&!q.old){l.pop();q=l[l.length-1]}
+  if(full(q.e))l.push(seg());
+}
+// Pares com "Dormiu em" preenchido, menos um. Contagens já salvas sem horário não se perdem.
+const wakesOf=()=>{const n=Math.max(0,F.segs.filter(x=>x.a.t).length-1);return F.extra?Math.max(F.had-1+F.extra,n):n};
+const line=(i,k,l,v)=>`<div class="f"><span>${l}</span><div class="dt"><input type="time" data-seg="${i}" data-k="${k}" data-p="t" id="s${i}${k}t" aria-label="${l}, hora" value="${E(v.t)}"><input type="date" data-seg="${i}" data-k="${k}" data-p="d" id="s${i}${k}d" aria-label="${l}, data" value="${E(v.d)}"></div></div>`;
+const pair=(x,i)=>`<div class="pair" data-i="${i}">${line(i,'a','Dormiu em',x.a)}${line(i,'e','Acordou em',x.e)}</div>`;
+function segInput(el){
+  const i=+el.dataset.seg,l=F.segs,x=l[i],v=x[el.dataset.k],part=el.dataset.p,val=el.value.slice(0,part==='t'?5:10);
+  v[part]=val;if(part==='d')v.fix=!!val;
+  // Só com a hora, a data sai da linha anterior: mesmo dia ou, se for mais cedo, o dia seguinte.
+  const prev=el.dataset.k==='e'?full(x.a):i?full(l[i-1].e)||full(l[i-1].a):null;
+  if(part==='t'&&!v.fix){v.d=!val?'':prev?(val>=prev.slice(11)?prev.slice(0,10):addD(prev.slice(0,10),1)):today();$(el.id.slice(0,-1)+'d').value=v.d}
+  tail();
+  // Acrescenta ou tira pares sem redesenhar o campo que está em uso.
+  const box=$('segs');while(box.children.length>l.length)box.lastElementChild.remove();
+  for(let n=box.children.length;n<l.length;n++)box.insertAdjacentHTML('beforeend',pair(l[n],n));
+  $('wk').textContent=wakesOf();
+}
+const segsUsed=()=>F.segs.filter(x=>!blank(x.a)||!blank(x.e));
+function checkNight(){
+  const l=segsUsed(),ids=new Set(F.segs.map(x=>x.id)),soon=stamp(new Date(Date.now()+3e5));let prev=null;
+  if(!l.length)return'Preencha quando dormiu.';
+  for(let i=0;i<l.length;i++){
+    const x=l[i],a=full(x.a),e=full(x.e);
+    if(!a)return'Preencha a data e a hora em que dormiu.';
+    if(a>soon)return`O horário ${at(a)} está no futuro.`;
+    if(prev&&a<prev)return`Dormiu ${at(a)} precisa ser depois de ${at(prev)}.`;
+    if(nightKey(a)!==nightKey(full(l[0].a)))return`O horário ${at(a)} é de outra noite. Confira a data.`;
+    if(!e){
+      if(!blank(x.e))return'Complete a data e a hora em que acordou.';
+      if(!x.noEnd&&(i<l.length-1||mins(a,now())>1440))return`Preencha quando acordou do sono de ${at(a)}.`;
+    }else{
+      if(e<=a)return`Acordou ${at(e)} precisa ser depois de ${at(a)}.`;
+      if(e>soon)return`O horário ${at(e)} está no futuro.`;
+      if(mins(a,e)>1440)return'Esse sono passa de 24 horas. Confira as datas.';
+    }
+    const z=e||(x.noEnd?a:now()),hit=items.find(q=>!ids.has(q.id)&&(q.type==='nap'||q.type==='sleep')&&q.at<z&&till(q,now())>a);
+    if(hit)return`Já existe um sono nesse horário, que começou ${at(hit.at)}.`;
+    prev=e||a;
+  }
+  return'';
+}
+function saveNight(f){
+  const l=segsUsed(),rest=Math.max(0,wakesOf()-(l.length-1)),note=(f.note||'').trim(),same=note===f.note0;
+  const out=f.segs.filter(x=>x.old&&!l.includes(x)).map(x=>({id:x.id,x:null}));
+  l.forEach((x,i)=>{const e=full(x.e);out.push({id:x.id,x:{type:'sleep',at:full(x.a),end:e,kind:null,side:null,wakes:i?0:rest,noEnd:!e&&x.noEnd,note:same?x.old?.note||'':i?'':note,medId:null,name:null,dose:null}})});
+  return putMany(out);
+}
+
+/* ---------- formulários ---------- */
+const dt=(id,l,v)=>`<div class="f"><span>${l}</span><div class="dt"><input type="time" id="${id}T" aria-label="${l}, hora" value="${E((v||'').slice(11))}"><input type="date" id="${id}D" aria-label="${l}, data" value="${E((v||'').slice(0,10))}"></div></div>`;
+function openForm(f){$('toast').hidden=true;F={touched:false,opened:Date.now(),...f};sheet(false);drawForm();$('form').firstElementChild.classList.add('in');$('form').querySelector('.icon').focus({preventScroll:true})}
+function newLog(type){
+  if(type==='med'){sheet(false);return go('meds')}
+  const o=openSleep();
+  if((type==='nap'||type==='sleep')&&o)return editLog(o,true);
+  if(type==='sleep'){const n=now(),h=+n.slice(11,13),l=nightOf(nightKey(n));return nightForm(l,{add:!l.length||h>=18||h<6})}
+  openForm({mode:'log',type,id:uid(),at:now(),end:null,kind:null,side:null,wakes:0,noEnd:false,note:''});
+}
+function editLog(x,wake){
+  if(x.type==='sleep')return nightForm(nightOf(nightKey(x.at)),{edit:true,wake:wake&&x.id});
+  const m=x.type==='med'?meds().find(y=>y.id===x.medId):null;
+  openForm({mode:'log',type:x.type,id:x.id,m:x.m,at:x.at,end:x.end||(wake?now():null),endDay:!!(x.end||wake),kind:x.kind||null,side:x.side||null,wakes:+x.wakes||0,noEnd:!!x.noEnd,note:x.note||'',medId:x.medId,name:x.name,dose:x.dose||'',medKind:m?.kind,until:m?.until||null,hasMed:!!m,edit:true,old:x,going:wake});
+}
+const give=m=>openForm({mode:'log',type:'med',id:uid(),at:now(),medId:m.id,name:m.name,dose:m.dose||'',medKind:m.kind,until:m.until||null,hasMed:true,note:''});
+const medForm=(m,kind)=>m?openForm({mode:'med',type:'med',medId:m.id,name:m.name,dose:m.dose||'',medKind:m.kind,until:m.until||null,edit:true}):openForm({mode:'log',type:'med',id:uid(),at:now(),medId:uid(),name:'',dose:'',medKind:kind,until:null,hasMed:true,fresh:true,note:''});
+function untilBox(){return`<div class="f"><span>Tomar até qual dia</span><input type="date" id="until" value="${E(F.until||'')}"><div class="chips">${F.until?`<button data-a="ext" data-v="1">+1 dia</button><button data-a="ext" data-v="3">+3 dias</button><button data-a="ext" data-v="7">+7 dias</button>`:`<button data-a="ext" data-v="5">5 dias</button><button data-a="ext" data-v="7">7 dias</button><button data-a="ext" data-v="10">10 dias</button>`}<button data-a="noend" aria-pressed="${!F.until}">Sem prazo</button></div></div>`}
+function drawForm(err=''){
+  const el=$('form');if(!F){el.innerHTML='';return}
+  const y=el.querySelector('.body')?.scrollTop||0,t=F.type,sl=t==='nap'||t==='sleep';let b='';
+  const medFields=()=>`<label class="f">Qual remédio<input id="name" value="${E(F.name)}" placeholder="Nome do remédio" autocomplete="off" maxlength="60"></label><label class="f">Quantidade<input id="dose" value="${E(F.dose)}" placeholder="Ex.: gotas ou ml receitados" autocomplete="off" maxlength="40"></label>`;
+  const kind=()=>`<div class="f"><span>Tipo</span><div class="seg"><button data-a="mk" data-v="daily" aria-pressed="${F.medKind==='daily'}">Diário</button><button data-a="mk" data-v="sporadic" aria-pressed="${F.medKind!=='daily'}">Esporádico</button></div></div>`;
+  if(F.mode==='baby')b=`<label class="f">Nome<input id="name" value="${E(F.name)}" maxlength="40" autocomplete="off"></label><label class="f">Data de nascimento<input type="date" id="birth" max="${today()}" value="${E(F.birth)}"></label><div class="f"><span>Cópia de segurança</span><p class="small dim" style="font-weight:400">Os registros ficam só neste aparelho. Guarde uma cópia de vez em quando, ou use-a para passar tudo para outro celular.${S.baby.saved?` Última cópia: ${brY(S.baby.saved)}.`:''}</p><button class="btn alt" data-a="backup">Guardar uma cópia</button><button class="btn alt" data-a="pickFile">Restaurar uma cópia</button><input type="file" id="file" accept=".json,application/json" hidden></div>`;
+  else if(F.mode==='med')b=medFields()+kind()+untilBox();
+  else{
+    if(t==='med')b=medFields()+dt('at','Tomou em',F.at)+(F.fresh?kind():'')+(F.hasMed?untilBox():'');
+    if(t==='feed')b=dt('at','Mamou em',F.at)+`<div class="f"><span>Qual peito</span><div class="seg big3">${Object.entries(PE).map(([v,n])=>`<button data-a="side" data-v="${v}" aria-pressed="${F.side===v}">${n}</button>`).join('')}</div></div>`;
+    if(t==='diaper')b=dt('at','Trocada em',F.at)+`<div class="f"><span>O que tinha</span><div class="seg big3">${[['coco','Cocô'],['xixi','Xixi'],['ambos','Ambos']].map(([v,n])=>`<button data-a="kind" data-v="${v}" aria-pressed="${F.kind===v}">${n}</button>`).join('')}</div></div>`;
+    if(t==='sleep')b=`<div id="segs">${F.segs.map(pair).join('')}</div><div class="f"><span>Despertares no meio da noite</span><b id="wk" aria-live="polite">${wakesOf()}</b></div>`;
+    if(t==='nap'){b=dt('at','Dormiu em',F.at)+dt('end','Acordou em',F.end);}
+    b+=`<label class="f">Observação (opcional)<input id="note" value="${E(F.note)}" maxlength="140" autocomplete="off"></label>`;
+  }
+  const title=F.mode==='baby'?'Dados do bebê':F.mode==='med'?'Editar remédio':t==='med'?(F.name&&!F.fresh?F.name:'Novo remédio'):t==='sleep'?'Dormiu':T[t].n;
+  const save=F.edit||F.mode!=='log'?'Salvar':'Incluir atividade';
+  el.innerHTML=`<div class="over" role="dialog" aria-modal="true" aria-label="${E(title)}"><div class="head" style="${F.mode==='baby'?'--hc:var(--bandink)':cv(t)}"><button class="icon" data-a="cancel" aria-label="Voltar">${ic('back')}</button><h1>${ic(F.mode==='baby'?'face':t)}<span id="ttl">${E(title)}</span></h1></div><div class="body">${b}${F.edit&&F.mode!=='baby'?`<button class="danger" data-a="del">${F.mode==='med'?'Remover remédio da lista':F.segs&&F.had>1?'Apagar a noite inteira':'Apagar registro'}</button>`:''}</div><div class="foot"><p class="err" role="alert" id="err">${E(err)}</p><button class="btn wide" data-a="save" id="save">${save}</button></div></div>`;
+  el.querySelector('.body').scrollTop=y;
+}
+$('form').addEventListener('input',e=>{
+  const i=e.target.id,v=e.target.value;if(!F||i==='file')return;
+  if(e.target.dataset.seg){F.touched=true;segInput(e.target);$('err').textContent='';return}
+  if(/^(at|end)[DT]$/.test(i)){const k=i.slice(0,-1);
+    // Acordou em branco = ainda dormindo. Só com a hora, a data é preenchida: mesmo dia ou, se for mais cedo, o dia seguinte.
+    if(k==='end'){
+      if(i==='endD')F.endDay=!!v;
+      const h=$('endT').value.slice(0,5);
+      if(h&&!F.endDay&&goodDate(F.at)){const d=F.at.slice(0,10);$('endD').value=h>F.at.slice(11)?d:addD(d,1)}
+    }
+    const d=$(k+'D').value,h=$(k+'T').value.slice(0,5);F[k]=k==='end'&&!d&&!h?null:d+'T'+h;F.touched=true}
+  else if(i==='until')F.until=v||null;else F[i]=v;
+  $('err').textContent='';
+});
+$('form').addEventListener('change',e=>{if(e.target.id==='file'){if(e.target.files[0])restore(e.target.files[0]);return}if(e.target.id==='until')drawForm()});
+function check(){
+  if(F.mode==='baby')return F.birth&&F.birth>today()?'A data de nascimento está no futuro.':'';
+  if(F.type==='med'&&!F.name.trim())return'Escreva o nome do remédio.';
+  if(F.mode==='med')return'';
+  if(F.type==='sleep')return checkNight();
+  if(!goodDate(F.at))return'Preencha a data e a hora.';
+  const soon=stamp(new Date(Date.now()+3e5));
+  if(F.at>soon)return'A data e a hora estão no futuro.';
+  if(F.type==='feed'&&!F.side&&!F.edit)return'Escolha o peito: direito, esquerdo ou ambos.';
+  if(F.type==='diaper'&&!F.kind)return'Escolha cocô, xixi ou ambos.';
+  if(F.end!=null&&(F.type==='nap'||F.type==='sleep')){if(!goodDate(F.end))return'Preencha quando acordou.';if(F.end<=F.at)return'A hora em que acordou precisa ser depois da hora em que dormiu.';if(F.end>soon)return'A hora em que acordou está no futuro.';if(mins(F.at,F.end)>1440)return'Esse sono passa de 24 horas. Confira as datas.'}
+  if(F.type==='nap'||F.type==='sleep'){const hit=items.find(x=>x.id!==F.id&&(x.type==='nap'||x.type==='sleep')&&x.at<till({...F},now())&&till(x,now())>F.at);if(hit)return`Já existe um sono nesse horário, que começou ${at(hit.at)}.`}
+  if(F.type==='med'&&F.hasMed&&!F.edit&&F.until&&F.until<F.at.slice(0,10))return'O prazo terminou antes dessa dose. Estenda o prazo ou marque “Sem prazo”.';
+  return'';
+}
+let busy=false;
+async function save(){
+  if(busy)return;const err=check();if(err){$('err').textContent=err;return}
+  const f=F,b=$('save'),lab=b.textContent;busy=true;b.disabled=true;b.textContent='Salvando…';
+  try{
+    if(f.mode==='baby')await limit(putBaby({name:f.name.trim(),birth:f.birth||''}));
+    else{
+      if(f.type==='med'&&(f.mode==='med'||f.hasMed)){
+        const c=meds().find(m=>m.id===f.medId),q={id:f.medId,name:f.mode==='med'||!c?f.name.trim():c.name,dose:f.edit&&f.mode==='log'?c?.dose||'':f.dose.trim(),kind:f.medKind||'sporadic',until:f.until||null,archived:false};
+        if(!c||['name','dose','kind','until'].some(k=>(c[k]||null)!==(q[k]||null)))await limit(putMed(q));
+      }
+      if(f.mode==='log'&&f.type==='sleep')await saveNight(f);
+      else if(f.mode==='log'){
+        const x={type:f.type,at:f.at,end:null,kind:null,wakes:0,note:(f.note||'').trim(),medId:null,name:null,dose:null};
+        if(f.type==='diaper')x.kind=f.kind;
+        if(f.type==='feed')x.side=f.side||null;
+        if(f.type==='nap'||f.type==='sleep'){x.end=f.end||null;if(!x.end&&f.noEnd)x.noEnd=true;else x.noEnd=false;x.wakes=f.type==='sleep'?f.wakes:0}
+        if(f.type==='med'){x.medId=f.medId||null;x.name=f.name.trim();x.dose=f.dose.trim()}
+        const m=f.at.slice(0,7);await limit(putItems(m,{[f.id]:x}));
+        if(f.m&&f.m!==m)await limit(putItems(f.m,{[f.id]:null}));
+      }
+    }
+    busy=false;if(F===f)F=null;drawForm();
+    if(f.mode==='log'&&!f.edit)go('home');
+    toast(f.mode==='log'&&!f.edit?'Atividade incluída':'Salvo');
+  }catch(e){busy=false;if(F===f&&$('save')){$('save').disabled=false;$('save').textContent=lab;$('err').textContent=why(e)}else toast(why(e))}
+}
+async function del(){
+  if(busy)return;const f=F;busy=true;
+  try{
+    if(f.mode==='med'){const c=meds().find(m=>m.id===f.medId);await limit(putMed({...c,archived:true}));F=null;drawForm();toast(`${c.name} saiu da lista`,()=>putMed({...c,archived:false}).catch(e=>toast(why(e))))}
+    else if(f.type==='sleep'){const l=f.segs.filter(x=>x.old);await putMany(l.map(x=>({id:x.id,x:null})));F=null;drawForm();toast('Registro apagado',()=>putMany(l.map(x=>({id:x.id,x:bare(x.old)}))).catch(e=>toast(why(e))))}
+    else{const{id,m,...x}=f.old;await limit(putItems(m,{[id]:null}));F=null;drawForm();toast('Registro apagado',()=>putItems(m,{[id]:x}).catch(e=>toast(why(e))))}
+  }catch(e){if($('err'))$('err').textContent=why(e)}
+  busy=false;
+}
+
+/* ---------- toques ---------- */
+const byId=id=>items.find(x=>x.id===id),medBy=id=>meds().find(m=>m.id===id);
+const A={
+  tab:d=>go(d.v),add:()=>S.ready?sheet(true):0,close:()=>sheet(false),new:d=>newLog(d.v),
+  edit:d=>{const x=byId(d.id);if(x)editLog(x)},wake:d=>{const x=byId(d.id);if(x)editLog(x,true)},
+  give:d=>{const m=medBy(d.id);if(m)give(m)},medEdit:d=>{const m=medBy(d.id);if(m)medForm(m)},medNew:d=>medForm(null,d.v),
+  baby:()=>openForm({mode:'baby',name:S.baby.name||'',birth:S.baby.birth||'',edit:true}),
+  filter:d=>{S.filter=d.v;S.shown=14;render()},more:()=>{S.shown+=14;render()},
+  per:d=>{if(d.v==='custom'&&S.per!=='custom')[S.from,S.to]=range();S.per=d.v;S.ref=today();S.pick={};render()},
+  shift:d=>{const n={day:1,week:7,month:30}[S.per],r=addD(S.ref,n*d.v);S.ref=r>today()?today():r;S.pick={};render()},
+  pick:d=>{S.pick[d.v]=S.pick[d.v]===d.id?null:d.id;render()},
+  copy:()=>navigator.clipboard.writeText(summary()).then(()=>toast('Resumo copiado'),()=>toast('Não foi possível copiar')),
+  backup,pickFile:()=>$('file').click(),
+  cancel:()=>{if(!busy){F=null;drawForm()}},save,del,
+  side:d=>{F.side=d.v;drawForm()},kind:d=>{F.kind=d.v;drawForm()},mk:d=>{F.medKind=d.v;drawForm()},
+  
+  // "5 dias" conta a partir de hoje, com hoje incluído.
+  ext:d=>{F.until=F.until?addD(F.until<today()?today():F.until,+d.v):addD(today(),d.v-1);drawForm()},noend:()=>{F.until=null;drawForm()}
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+  if(b.dataset.a==='shade'){if(e.target===b)sheet(false);return}
+  if(busy&&b.closest('#form'))return;
+  A[b.dataset.a]?.(b.dataset);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(F)A.cancel();else sheet(false)}});
+$('main').addEventListener('change',e=>{const i=e.target.id,v=e.target.value;if((i==='from'||i==='to')&&v){S[i]=v>today()?today():v;if(S.from>S.to)S[i==='from'?'to':'from']=S[i];S.pick={};e.target.blur();render()}});
+$('main').addEventListener('focusout',()=>setTimeout(render,0));
+setInterval(()=>{if(!document.hidden&&S.tab==='home'&&!F)render()},30000);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)return;
+  // Formulário esquecido aberto por mais de 30 min, sem hora editada: usa a hora atual.
+  if(F&&F.mode==='log'&&!F.edit&&!F.touched&&Date.now()-F.opened>18e5){if(F.segs){const q=F.segs.find(x=>!x.old&&x.a.t);if(q)setV(q.a,now())}else F.at=now();F.opened=Date.now();drawForm()}
+  render();
+});
+nav();start();
+}
+</script>
+</body>
+</html>
