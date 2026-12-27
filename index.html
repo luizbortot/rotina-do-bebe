@@ -104,6 +104,7 @@ input::placeholder{color:var(--dim);opacity:.8}
 .strip i.q{width:4px;margin-left:-2px;top:9px;bottom:0;border-radius:1px;box-shadow:0 0 0 1px var(--bg)}
 .hrs{display:flex;justify-content:space-between;color:var(--dim)}
 .pair{display:grid;gap:14px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}.pair:last-child{margin-bottom:0}#wk{font:600 30px/1.1 ui-rounded,"SF Pro Rounded",sans-serif}
+.slot{background:var(--soft);border-radius:18px;padding:14px;display:grid;gap:8px}.slot .chips button{background:var(--bg)}
 .empty{background:var(--soft);border-radius:20px;padding:20px;display:grid;gap:8px}
 .danger{color:var(--bad);font-weight:700;min-height:44px;text-align:center;width:100%}
 .medcard{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:10px}
@@ -183,7 +184,7 @@ const KEY='rotina-bebe',okDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(
 function load(){
   const t=localStorage.getItem(KEY);if(!t)return;
   try{const x=JSON.parse(t);S.logs=x.logs||{};S.meds=x.meds||{};S.baby=x.baby||{}}
-  catch{localStorage.setItem(KEY+'-danificado',t);net('Os registros salvos não puderam ser lidos. Restaure uma cópia de segurança em Dados do bebê.')}
+  catch{S.bad=true;localStorage.setItem(KEY+'-danificado',t);net('Os registros salvos não puderam ser lidos. Restaure uma cópia de segurança em Dados do bebê.')}
 }
 // Grava primeiro; só muda a tela se a gravação deu certo.
 async function commit(next){
@@ -201,29 +202,72 @@ const net=t=>{$('net').hidden=!t;$('net').textContent=t||''};
 function changed(){index();S.ready=true;render()}
 
 /* ---------- cópia de segurança ---------- */
-async function backup(){
-  const name=`rotina-do-bebe-${today()}.json`,file=new File([JSON.stringify({app:'rotina-do-bebe',logs:S.logs,meds:S.meds,baby:S.baby})],name,{type:'application/json'});
+const pack=()=>({app:'rotina-do-bebe',logs:S.logs,meds:S.meds,baby:S.baby});
+// Entrega um arquivo: no iPhone abre "Salvar em Arquivos"; no computador, baixa. Devolve false se a pessoa cancelou.
+async function giveFile(name,data){
+  const file=new File([JSON.stringify(data)],name,{type:'application/json'});
   if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[file]})){
-    try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')toast('Não foi possível gerar a cópia');return}
+    try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')toast('Não foi possível gerar o arquivo');return false}
   }else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-  try{await putBaby({saved:today()})}catch{}
-  if(F?.mode==='baby')drawForm();toast('Cópia gerada');
+  return true;
 }
+async function backup(){
+  if(!await giveFile(`rotina-do-bebe-${today()}.json`,pack()))return;
+  try{await putBaby({saved:today()})}catch{}
+  if(F?.mode==='baby')drawForm();toast('Arquivo gerado');
+}
+
+/* ---------- cópia automática mensal: dados1 e dados2, alternados ---------- */
+// Ficam no IndexedDB, separadas dos registros, e na memória para o botão de salvar responder na hora.
+const SLOTS=['dados1','dados2'];let slots={},slotsOk=false,copying=false;
+const idb=(mode,fn)=>new Promise((ok,no)=>{
+  const q=indexedDB.open('rotina-bebe-copias',1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onerror=()=>no(q.error);
+  q.onsuccess=()=>{const d=q.result,t=d.transaction('c',mode),x=fn(t.objectStore('c'));t.oncomplete=()=>{d.close();ok(x?.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}};
+});
+async function loadSlots(){const o={};for(const k of SLOTS){const v=await idb('readonly',c=>c.get(k));if(v?.data)o[k]=v}slots=o;slotsOk=true}
+async function putSlot(k,v){await idb('readwrite',c=>c.put(v,k));slots={...slots,[k]:v}}
+// Uma por mês, na que estiver vazia ou for mais antiga. "again" refaz a cópia do mês no mesmo lugar.
+async function monthly(again){
+  if(copying||!slotsOk||S.bad||!items.length)return;
+  const n=now(),m=n.slice(0,7),mine=SLOTS.find(k=>slots[k]?.saved.slice(0,7)===m);
+  if(mine&&!again)return;
+  const k=mine||SLOTS.find(k=>!slots[k])||(slots.dados1.saved<=slots.dados2.saved?'dados1':'dados2');
+  copying=true;
+  try{await putSlot(k,{saved:n,count:items.length,given:false,later:false,data:pack()})}catch{slotsOk=false}
+  copying=false;render();if(F?.mode==='baby')drawForm();
+}
+const lastSlot=()=>SLOTS.filter(k=>slots[k]).sort((a,b)=>slots[a].saved<slots[b].saved?1:-1)[0];
+const monthName=s=>D(s.slice(0,10)).toLocaleDateString('pt-BR',{month:'long'});
+async function giveSlot(k){
+  const v=slots[k];if(!v||!await giveFile(k+'.json',v.data))return;
+  try{await putSlot(k,{...v,given:true})}catch{}
+  render();if(F?.mode==='baby')drawForm();toast(`${k}.json gerado`);
+}
+const slotBox=()=>`<div class="f"><span>Cópia automática todo mês</span><p class="small dim" style="font-weight:400">${slotsOk?'O app guarda uma cópia por mês, alternando entre dados1 e dados2. Elas ficam dentro do app: salve o arquivo para ter uma cópia fora dele.':'Este navegador não deixou guardar as cópias automáticas. Use “Salvar os dados agora”.'}</p>${slotsOk?SLOTS.map(k=>{const v=slots[k];return`<div class="slot"><b>${k}</b><p class="small dim" style="font-weight:400">${v?`${at(v.saved)} de ${v.saved.slice(0,4)}, ${pl(v.count,'registro','registros')}${v.given?'. Arquivo já gerado':''}`:'Ainda vazia'}</p>${v?`<div class="chips"><button data-a="giveSlot" data-v="${k}">Salvar arquivo</button><button data-a="backSlot" data-v="${k}">Restaurar</button></div>`:''}</div>`}).join(''):''}</div>`;
+function slotNote(){
+  const k=lastSlot(),v=slots[k];if(!v||v.given||v.later)return'';
+  return`<div class="empty"><h3>Cópia de ${monthName(v.saved)} pronta</h3><p class="small dim">Salve o arquivo ${k}.json fora do app para não perder os registros se trocar ou perder o celular.</p><div class="chips"><button class="btn sm" style="background:var(--act);color:var(--actink)" data-a="giveSlot" data-v="${k}">Salvar arquivo</button><button style="background:var(--bg)" data-a="laterSlot" data-v="${k}">Depois</button></div></div>`;
+}
+
 // Junta a cópia com o que já existe: nada do aparelho é apagado.
 async function restore(file){
+  const old={logs:S.logs,meds:S.meds,baby:S.baby};
   try{
-    const x=JSON.parse(await file.text());if(x.app!=='rotina-do-bebe'||typeof x.logs!=='object')throw 0;
+    const x=typeof file.text==='function'?JSON.parse(await file.text()):file;if(x.app!=='rotina-do-bebe'||typeof x.logs!=='object')throw 0;
     const logs={...S.logs},ms={...S.meds};let n=0;
     for(const m in x.logs)if(/^\d{4}-\d\d$/.test(m))for(const id in x.logs[m]){const i=x.logs[m][id];if(i&&T[i.type]&&goodDate(i.at)){for(const k in logs)if(logs[k][id]&&k!==m){logs[k]={...logs[k]};delete logs[k][id]}logs[m]={...logs[m],[id]:i};n++}}
     for(const id in x.meds||{}){const m=x.meds[id];if(m?.name)ms[id]={name:String(m.name),dose:String(m.dose||''),kind:m.kind==='daily'?'daily':'sporadic',until:okDate(m.until)?m.until:null,archived:!!m.archived}}
     const b=x.baby||{};await commit({logs,meds:ms,baby:{...S.baby,name:S.baby.name||String(b.name||''),birth:S.baby.birth||(okDate(b.birth)?b.birth:'')}});
-    F=null;drawForm();net('');toast(`${pl(n,'registro restaurado','registros restaurados')}`);
+    F=null;S.bad=false;drawForm();net('');toast(`${pl(n,'registro restaurado','registros restaurados')}`,()=>commit(old).catch(e=>toast(why(e))));
+    if(typeof file.text==='function')monthly(true);
   }catch(e){if($('err'))$('err').textContent=e?.name==='QuotaExceededError'?why(e):'Esse arquivo não é uma cópia do Rotina do bebê.'}
 }
 
 function start(){
   try{load()}catch{net('Este navegador não deixa guardar dados. Abra o app fora da aba privada.')}
   changed();
+  loadSlots().then(()=>{if(F?.mode==='baby')drawForm();render();return monthly()}).catch(()=>{});
   navigator.storage?.persist?.().catch(()=>{});
   if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
@@ -275,6 +319,7 @@ function home(){
   ${o?`<button class="btn wide" style="margin-top:16px" data-a="wake" data-id="${E(o.id)}">Acordou agora</button>`:''}</div>
   <div class="wrap">
   <div class="last" style="margin-top:-22px;border-top:0"><div><span class="small dim">Última mamada</span><b>${f?`há ${dur(mins(f.at,n))}`:'Sem registro'}</b><span class="small dim">${f?at(f.at)+(peito(f)?`, ${peito(f).toLowerCase()}`:''):''}</span></div><div><span class="small dim">Última fralda</span><b>${d?`há ${dur(mins(d.at,n))}`:'Sem registro'}</b><span class="small dim">${d?`${at(d.at)}, ${(DI[d.kind]||'').toLowerCase()}`:''}</span></div></div>
+  ${slotNote()}
   ${due.length?`<section><h2>Remédios de hoje</h2><ul class="rows">${due.map(m=>{const g=items.filter(x=>x.type==='med'&&x.medId===m.id&&x.at.slice(0,10)===t);return`<li><div class="row"><span class="t"><b>${E(m.name)}</b><span class="small dim">${g.length?`Dado ${g.map(x=>at(x.at)).reverse().join(' e ')}`:'Ainda não registrado hoje'}${m.until?`. Até ${brY(m.until)}`:''}</span></span><button class="btn sm ${g.length?'alt':''}" data-a="give" data-id="${E(m.id)}">${g.length?'Dar de novo':'Registrar'}</button></div></li>`}).join('')}</ul></section>`:''}
   <section><h2>Hoje, ${br(t)}</h2>${rec.length?`<ul class="rows">${rec.map(row).join('')}</ul>`:`<div class="empty" style="margin-top:12px"><h3>Nenhum registro hoje</h3><p class="dim">Toque no botão + para anotar uma mamada, soneca, fralda, sono ou remédio.</p></div>`}</section></div>`;
 }
@@ -477,7 +522,7 @@ function drawForm(err=''){
   const y=el.querySelector('.body')?.scrollTop||0,t=F.type,sl=t==='nap'||t==='sleep';let b='';
   const medFields=()=>`<label class="f">Qual remédio<input id="name" value="${E(F.name)}" placeholder="Nome do remédio" autocomplete="off" maxlength="60"></label><label class="f">Quantidade<input id="dose" value="${E(F.dose)}" placeholder="Ex.: gotas ou ml receitados" autocomplete="off" maxlength="40"></label>`;
   const kind=()=>`<div class="f"><span>Tipo</span><div class="seg"><button data-a="mk" data-v="daily" aria-pressed="${F.medKind==='daily'}">Diário</button><button data-a="mk" data-v="sporadic" aria-pressed="${F.medKind!=='daily'}">Esporádico</button></div></div>`;
-  if(F.mode==='baby')b=`<label class="f">Nome<input id="name" value="${E(F.name)}" maxlength="40" autocomplete="off"></label><label class="f">Data de nascimento<input type="date" id="birth" max="${today()}" value="${E(F.birth)}"></label><div class="f"><span>Cópia de segurança</span><p class="small dim" style="font-weight:400">Os registros ficam só neste aparelho. Guarde uma cópia de vez em quando, ou use-a para passar tudo para outro celular.${S.baby.saved?` Última cópia: ${brY(S.baby.saved)}.`:''}</p><button class="btn alt" data-a="backup">Guardar uma cópia</button><button class="btn alt" data-a="pickFile">Restaurar uma cópia</button><input type="file" id="file" accept=".json,application/json" hidden></div>`;
+  if(F.mode==='baby')b=`<label class="f">Nome<input id="name" value="${E(F.name)}" maxlength="40" autocomplete="off"></label><label class="f">Data de nascimento<input type="date" id="birth" max="${today()}" value="${E(F.birth)}"></label>${slotBox()}<div class="f"><span>Salvar os dados</span><p class="small dim" style="font-weight:400">Os registros ficam só neste aparelho. Salve um arquivo quando quiser, ou use-o para passar tudo para outro celular.${S.baby.saved?` Último arquivo: ${brY(S.baby.saved)}.`:''}</p><button class="btn alt" data-a="backup">Salvar os dados agora</button><button class="btn alt" data-a="pickFile">Restaurar de um arquivo</button><input type="file" id="file" accept=".json,application/json" hidden></div>`;
   else if(F.mode==='med')b=medFields()+kind()+untilBox();
   else{
     if(t==='med')b=medFields()+dt('at','Tomou em',F.at)+(F.fresh?kind():'')+(F.hasMed?untilBox():'');
@@ -571,7 +616,8 @@ const A={
   shift:d=>{const n={day:1,week:7,month:30}[S.per],r=addD(S.ref,n*d.v);S.ref=r>today()?today():r;S.pick={};render()},
   pick:d=>{S.pick[d.v]=S.pick[d.v]===d.id?null:d.id;render()},
   copy:()=>navigator.clipboard.writeText(summary()).then(()=>toast('Resumo copiado'),()=>toast('Não foi possível copiar')),
-  backup,pickFile:()=>$('file').click(),
+  backup,giveSlot:d=>giveSlot(d.v),backSlot:d=>{const v=slots[d.v];if(v)restore(v.data)},laterSlot:d=>{const v=slots[d.v];putSlot(d.v,{...v,later:true}).then(render,()=>{})},
+  pickFile:()=>$('file').click(),
   cancel:()=>{if(!busy){F=null;drawForm()}},save,del,
   side:d=>{F.side=d.v;drawForm()},kind:d=>{F.kind=d.v;drawForm()},mk:d=>{F.medKind=d.v;drawForm()},
   
@@ -592,7 +638,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden)return;
   // Formulário esquecido aberto por mais de 30 min, sem hora editada: usa a hora atual.
   if(F&&F.mode==='log'&&!F.edit&&!F.touched&&Date.now()-F.opened>18e5){if(F.segs){const q=F.segs.find(x=>!x.old&&x.a.t);if(q)setV(q.a,now())}else F.at=now();F.opened=Date.now();drawForm()}
-  render();
+  render();monthly();
 });
 nav();start();
 }
