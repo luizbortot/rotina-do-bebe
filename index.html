@@ -51,6 +51,8 @@ nav .plus{width:58px;height:58px;min-height:0;border-radius:50%;background:var(-
 .key i{width:11px;height:11px;border-radius:50%;background:var(--c)}
 .last{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-block:1px solid var(--line);margin-inline:-18px}
 .last div{background:var(--bg);padding:14px 18px}.last b{display:block;font:600 23px/1.2 ui-rounded,"SF Pro Rounded",sans-serif}
+.last .lab{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:44px;white-space:nowrap}.last div{padding-top:4px}
+.last select{appearance:none;-webkit-appearance:none;border:0;border-radius:22px;min-height:44px;padding:0 10px;background:var(--soft);color:var(--ink);font-family:inherit;font-size:16px;font-weight:700;text-align:center;text-align-last:center}
 .rows{list-style:none;margin:0;padding:0}
 .rows>li{border-bottom:1px solid var(--line)}
 .row{width:100%;display:flex;align-items:center;gap:12px;padding:11px 0;min-height:60px}
@@ -258,7 +260,7 @@ async function restore(file){
     const logs={...S.logs},ms={...S.meds};let n=0;
     for(const m in x.logs)if(/^\d{4}-\d\d$/.test(m))for(const id in x.logs[m]){const i=x.logs[m][id];if(i&&T[i.type]&&goodDate(i.at)){for(const k in logs)if(logs[k][id]&&k!==m){logs[k]={...logs[k]};delete logs[k][id]}logs[m]={...logs[m],[id]:i};n++}}
     for(const id in x.meds||{}){const m=x.meds[id];if(m?.name)ms[id]={name:String(m.name),dose:String(m.dose||''),kind:m.kind==='daily'?'daily':'sporadic',until:okDate(m.until)?m.until:null,archived:!!m.archived}}
-    const b=x.baby||{};await commit({logs,meds:ms,baby:{...S.baby,name:S.baby.name||String(b.name||''),birth:S.baby.birth||(okDate(b.birth)?b.birth:'')}});
+    const b=x.baby||{};await commit({logs,meds:ms,baby:{...S.baby,name:S.baby.name||String(b.name||''),birth:S.baby.birth||(okDate(b.birth)?b.birth:''),every:okEvery(S.baby.every)?S.baby.every:okEvery(b.every)?b.every:180}});
     F=null;S.bad=false;drawForm();net('');toast(`${pl(n,'registro restaurado','registros restaurados')}`,()=>commit(old).catch(e=>toast(why(e))));
     if(typeof file.text==='function')monthly(true);
   }catch(e){if($('err'))$('err').textContent=e?.name==='QuotaExceededError'?why(e):'Esse arquivo não é uma cópia do Rotina do bebê.'}
@@ -308,6 +310,12 @@ function dial(){
 const key=(...a)=>`<div class="key">${a.map(([n,c])=>`<span><i style="--c:var(${c})"></i>${n}</span>`).join('')}</div>`;
 
 /* ---------- telas ---------- */
+// Intervalo entre mamadas, em minutos: de 1h a 8h, de meia em meia hora. O padrão é 3h.
+const EVERY=Array.from({length:15},(_,i)=>60+i*30),okEvery=m=>EVERY.includes(m),every=()=>okEvery(S.baby.every)?S.baby.every:180;
+function nextFeed(f,n){
+  const e=every(),x=f&&stamp(new Date(+D(f.at)+e*6e4)),m=x?mins(n,x):0;
+  return`<div><label class="lab small dim">Mamada a cada <select id="every">${EVERY.map(v=>`<option value="${v}"${v===e?' selected':''}>${Math.floor(v/60)}h${v%60||''}</option>`).join('')}</select></label><b>${x?x.slice(11):'Sem previsão'}</b><span class="small dim">${x?`Próxima: ${br(x)}, ${m>0?`em ${dur(m)}`:m<0?`passou há ${dur(-m)}`:'é agora'}`:'Registre uma mamada'}</span></div>`;
+}
 function home(){
   const n=now(),t=today(),o=openSleep(),last=k=>items.find(x=>x.type===k&&x.at<=n);
   const f=last('feed'),d=last('diaper');
@@ -318,9 +326,10 @@ function home(){
   <div style="margin-top:12px">${key(['Noite','--sleep'],['Soneca','--nap'],['Mamou','--feed'],['Fralda','--diaper'],['Remédio','--med'])}</div>
   ${o?`<button class="btn wide" style="margin-top:16px" data-a="wake" data-id="${E(o.id)}">Acordou agora</button>`:''}</div>
   <div class="wrap">
-  <div class="last" style="margin-top:-22px;border-top:0"><div><span class="small dim">Última mamada</span><b>${f?`há ${dur(mins(f.at,n))}`:'Sem registro'}</b><span class="small dim">${f?at(f.at)+(peito(f)?`, ${peito(f).toLowerCase()}`:''):''}</span></div><div><span class="small dim">Última fralda</span><b>${d?`há ${dur(mins(d.at,n))}`:'Sem registro'}</b><span class="small dim">${d?`${at(d.at)}, ${(DI[d.kind]||'').toLowerCase()}`:''}</span></div></div>
+  <div class="last" style="margin-top:-22px;border-top:0"><div><span class="lab small dim">Última mamada</span><b>${f?`há ${dur(mins(f.at,n))}`:'Sem registro'}</b><span class="small dim">${f?at(f.at)+(peito(f)?`, ${peito(f).toLowerCase()}`:''):''}</span></div>${nextFeed(f,n)}</div>
   ${slotNote()}
   ${due.length?`<section><h2>Remédios de hoje</h2><ul class="rows">${due.map(m=>{const g=items.filter(x=>x.type==='med'&&x.medId===m.id&&x.at.slice(0,10)===t);return`<li><div class="row"><span class="t"><b>${E(m.name)}</b><span class="small dim">${g.length?`Dado ${g.map(x=>at(x.at)).reverse().join(' e ')}`:'Ainda não registrado hoje'}${m.until?`. Até ${brY(m.until)}`:''}</span></span><button class="btn sm ${g.length?'alt':''}" data-a="give" data-id="${E(m.id)}">${g.length?'Dar de novo':'Registrar'}</button></div></li>`}).join('')}</ul></section>`:''}
+  <section><h2>Última fralda</h2><div class="row"><span class="badge" style="${cv('diaper')}">${ic('diaper')}</span><span class="t"><b>${d?`há ${dur(mins(d.at,n))}`:'Sem registro'}</b><span class="small dim">${d?`${at(d.at)}, ${(DI[d.kind]||'').toLowerCase()}`:''}</span></span></div></section>
   <section><h2>Hoje, ${br(t)}</h2>${rec.length?`<ul class="rows">${rec.map(row).join('')}</ul>`:`<div class="empty" style="margin-top:12px"><h3>Nenhum registro hoje</h3><p class="dim">Toque no botão + para anotar uma mamada, soneca, fralda, sono ou remédio.</p></div>`}</section></div>`;
 }
 function hist(){
@@ -421,7 +430,7 @@ function summary(){
 function nav(){$('nav').innerHTML=[['home','Hoje','home'],['hist','Histórico','list'],0,['meds','Remédios','med'],['stats','Estatísticas','chart']].map(x=>x?`<button data-a="tab" data-v="${x[0]}" ${S.tab===x[0]?'aria-current="page"':''}>${ic(x[2])}${x[1]}</button>`:`<button class="plus" data-a="add" aria-label="Adicionar atividade">${ic('plus')}</button>`).join('')}
 function render(){
   if(!S.ready)return;
-  if(document.activeElement?.closest?.('#main input'))return;
+  if(document.activeElement?.closest?.('#main input,#main select'))return;
   const m=$('main'),y=m.scrollTop;m.innerHTML={home,hist,meds:medsTab,stats}[S.tab]();m.scrollTop=y;nav();
 }
 const go=t=>{S.tab=t;render();$('main').scrollTop=0};
@@ -631,7 +640,7 @@ document.addEventListener('click',e=>{
   A[b.dataset.a]?.(b.dataset);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(F)A.cancel();else sheet(false)}});
-$('main').addEventListener('change',e=>{const i=e.target.id,v=e.target.value;if((i==='from'||i==='to')&&v){S[i]=v>today()?today():v;if(S.from>S.to)S[i==='from'?'to':'from']=S[i];S.pick={};e.target.blur();render()}});
+$('main').addEventListener('change',e=>{const i=e.target.id,v=e.target.value;if(i==='every'){e.target.blur();putBaby({every:+v}).catch(x=>{render();toast(why(x))});return}if((i==='from'||i==='to')&&v){S[i]=v>today()?today():v;if(S.from>S.to)S[i==='from'?'to':'from']=S[i];S.pick={};e.target.blur();render()}});
 $('main').addEventListener('focusout',()=>setTimeout(render,0));
 setInterval(()=>{if(!document.hidden&&S.tab==='home'&&!F)render()},30000);
 document.addEventListener('visibilitychange',()=>{
