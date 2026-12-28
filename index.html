@@ -211,14 +211,14 @@ async function giveFile(name,data){
   return true;
 }
 async function backup(){
-  if(!await giveFile(`rotina-do-bebe-${today()}.json`,pack()))return;
+  if(!await giveFile(`Registro do bebê ${today()}.json`,pack()))return;
   try{await putBaby({saved:today()})}catch{}
   if(F?.mode==='baby')drawForm();toast('Arquivo gerado');
 }
 
 /* ---------- cópia automática mensal: dados1 e dados2, alternados ---------- */
 // Ficam no IndexedDB, separadas dos registros, e na memória para o botão de salvar responder na hora.
-const SLOTS=['dados1','dados2'];let slots={},slotsOk=false,copying=false;
+const SLOTS=['dados1','dados2'],slotName=k=>'Registro do bebê '+k.slice(-1);let slots={},slotsOk=false,copying=false;
 const idb=(mode,fn)=>new Promise((ok,no)=>{
   const q=indexedDB.open('rotina-bebe-copias',1);
   q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onerror=()=>no(q.error);
@@ -239,14 +239,14 @@ async function monthly(again){
 const lastSlot=()=>SLOTS.filter(k=>slots[k]).sort((a,b)=>slots[a].saved<slots[b].saved?1:-1)[0];
 const monthName=s=>D(s.slice(0,10)).toLocaleDateString('pt-BR',{month:'long'});
 async function giveSlot(k){
-  const v=slots[k];if(!v||!await giveFile(k+'.json',v.data))return;
+  const v=slots[k];if(!v||!await giveFile(slotName(k)+'.json',v.data))return;
   try{await putSlot(k,{...v,given:true})}catch{}
-  render();if(F?.mode==='baby')drawForm();toast(`${k}.json gerado`);
+  render();if(F?.mode==='baby')drawForm();toast('Arquivo gerado');
 }
-const slotBox=()=>`<div class="f"><span>Cópia automática todo mês</span><p class="small dim" style="font-weight:400">${slotsOk?'O app guarda uma cópia por mês, alternando entre dados1 e dados2. Elas ficam dentro do app: salve o arquivo para ter uma cópia fora dele.':'Este navegador não deixou guardar as cópias automáticas. Use “Salvar os dados agora”.'}</p>${slotsOk?SLOTS.map(k=>{const v=slots[k];return`<div class="slot"><b>${k}</b><p class="small dim" style="font-weight:400">${v?`${at(v.saved)} de ${v.saved.slice(0,4)}, ${pl(v.count,'registro','registros')}${v.given?'. Arquivo já gerado':''}`:'Ainda vazia'}</p>${v?`<div class="chips"><button data-a="giveSlot" data-v="${k}">Salvar arquivo</button><button data-a="backSlot" data-v="${k}">Restaurar</button></div>`:''}</div>`}).join(''):''}</div>`;
+const slotBox=()=>`<div class="f"><span>Cópia automática todo mês</span><p class="small dim" style="font-weight:400">${slotsOk?'O app guarda uma cópia por mês, alternando entre Registro do bebê 1 e 2. Elas ficam dentro do app: salve o arquivo para ter uma cópia fora dele.':'Este navegador não deixou guardar as cópias automáticas. Use “Salvar os dados agora”.'}</p>${slotsOk?SLOTS.map(k=>{const v=slots[k];return`<div class="slot"><b>${slotName(k)}</b><p class="small dim" style="font-weight:400">${v?`${at(v.saved)} de ${v.saved.slice(0,4)}, ${pl(v.count,'registro','registros')}${v.given?'. Arquivo já gerado':''}`:'Ainda vazia'}</p>${v?`<div class="chips"><button data-a="giveSlot" data-v="${k}">Salvar arquivo</button><button data-a="backSlot" data-v="${k}">Restaurar</button></div>`:''}</div>`}).join(''):''}</div>`;
 function slotNote(){
   const k=lastSlot(),v=slots[k];if(!v||v.given||v.later)return'';
-  return`<div class="empty"><h3>Cópia de ${monthName(v.saved)} pronta</h3><p class="small dim">Salve o arquivo ${k}.json fora do app para não perder os registros se trocar ou perder o celular.</p><div class="chips"><button class="btn sm" style="background:var(--act);color:var(--actink)" data-a="giveSlot" data-v="${k}">Salvar arquivo</button><button style="background:var(--bg)" data-a="laterSlot" data-v="${k}">Depois</button></div></div>`;
+  return`<div class="empty"><h3>Cópia de ${monthName(v.saved)} pronta</h3><p class="small dim">Salve o arquivo “${slotName(k)}” fora do app para não perder os registros se trocar ou perder o celular.</p><div class="chips"><button class="btn sm" style="background:var(--act);color:var(--actink)" data-a="giveSlot" data-v="${k}">Salvar arquivo</button><button style="background:var(--bg)" data-a="laterSlot" data-v="${k}">Depois</button></div></div>`;
 }
 
 // Junta a cópia com o que já existe: nada do aparelho é apagado.
