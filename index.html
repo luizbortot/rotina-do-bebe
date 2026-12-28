@@ -461,7 +461,8 @@ function tail(){
 // Pares com "Dormiu em" preenchido, menos um. Contagens já salvas sem horário não se perdem.
 const wakesOf=()=>{const n=Math.max(0,F.segs.filter(x=>x.a.t).length-1);return F.extra?Math.max(F.had-1+F.extra,n):n};
 const line=(i,k,l,v)=>`<div class="f"><span>${l}</span><div class="dt"><input type="time" data-seg="${i}" data-k="${k}" data-p="t" id="s${i}${k}t" aria-label="${l}, hora" value="${E(v.t)}"><input type="date" data-seg="${i}" data-k="${k}" data-p="d" id="s${i}${k}d" aria-label="${l}, data" value="${E(v.d)}"></div></div>`;
-const pair=(x,i)=>`<div class="pair" data-i="${i}">${line(i,'a','Dormiu em',x.a)}${line(i,'e','Acordou em',x.e)}</div>`;
+const turnB=(id,l)=>`<button class="btn alt sm" data-a="turn" data-id="${E(id)}">${l}</button>`;
+const pair=(x,i)=>`<div class="pair" data-i="${i}">${line(i,'a','Dormiu em',x.a)}${line(i,'e','Acordou em',x.e)}${x.old?turnB(x.id,'Virou soneca'):''}</div>`;
 function segInput(el){
   const i=+el.dataset.seg,l=F.segs,x=l[i],v=x[el.dataset.k],part=el.dataset.p,val=el.value.slice(0,part==='t'?5:10);
   v[part]=val;if(part==='d')v.fix=!!val;
@@ -498,11 +499,33 @@ function checkNight(){
   }
   return'';
 }
-function saveNight(f){
+function nightOut(f){
   const l=segsUsed(),rest=Math.max(0,wakesOf()-(l.length-1)),note=(f.note||'').trim(),same=note===f.note0;
   const out=f.segs.filter(x=>x.old&&!l.includes(x)).map(x=>({id:x.id,x:null}));
   l.forEach((x,i)=>{const e=full(x.e);out.push({id:x.id,x:{type:'sleep',at:full(x.a),end:e,kind:null,side:null,wakes:i?0:rest,noEnd:!e&&x.noEnd,note:same?x.old?.note||'':i?'':note,medId:null,name:null,dose:null}})});
-  return putMany(out);
+  return out;
+}
+const saveNight=f=>putMany(nightOut(f));
+// Troca o tipo de um sono já salvo, com os horários que estão na tela. Os outros sonos da noite continuam como noite.
+async function turn(id){
+  if(busy)return;const f=F,all=f.segs,had=f.had,extra=f.extra,toNap=f.type==='sleep';
+  // Par novo que só tem a hora automática não é gravado junto.
+  if(toNap&&!f.edit&&!f.touched)f.segs=all.filter(x=>x.old);
+  const back=()=>{if(toNap)Object.assign(f,{segs:all,had,extra})},err=check();
+  if(err){back();$('err').textContent=err;return}
+  busy=true;
+  try{
+    let out;const note=(f.note||'').trim();
+    if(toNap){
+      const q=f.segs.find(x=>x.id===id),e=full(q.e);f.segs=f.segs.filter(x=>x!==q);f.had--;f.extra-=+q.old.wakes||0;
+      out=nightOut(f);
+      out.push({id,x:{...bare(q.old),type:'nap',at:full(q.a),end:e,noEnd:!e&&q.noEnd,note:note===f.note0||segsUsed().length?q.old.note||'':note}});
+    }else out=[{id,x:{...bare(f.old),type:'sleep',at:f.at,end:f.end||null,noEnd:!f.end&&f.noEnd,note}}];
+    const was=out.map(({id})=>{const x=byId(id);return{id,x:x?bare(x):null}});
+    await putMany(out);F=null;drawForm();
+    toast(toNap?'Virou soneca':'Virou sono da noite',()=>putMany(was).catch(e=>toast(why(e))));
+  }catch(e){back();if($('err'))$('err').textContent=why(e)}
+  busy=false;
 }
 
 /* ---------- formulários ---------- */
@@ -535,7 +558,7 @@ function drawForm(err=''){
     if(t==='feed')b=dt('at','Mamou em',F.at)+`<div class="f"><span>Qual peito</span><div class="seg big3">${Object.entries(PE).map(([v,n])=>`<button data-a="side" data-v="${v}" aria-pressed="${F.side===v}">${n}</button>`).join('')}</div></div>`;
     if(t==='diaper')b=dt('at','Trocada em',F.at)+`<div class="f"><span>O que tinha</span><div class="seg big3">${[['coco','Cocô'],['xixi','Xixi'],['ambos','Ambos']].map(([v,n])=>`<button data-a="kind" data-v="${v}" aria-pressed="${F.kind===v}">${n}</button>`).join('')}</div></div>`;
     if(t==='sleep')b=`<div id="segs">${F.segs.map(pair).join('')}</div><div class="f"><span>Despertares no meio da noite</span><b id="wk" aria-live="polite">${wakesOf()}</b></div>`;
-    if(t==='nap'){b=dt('at','Dormiu em',F.at)+dt('end','Acordou em',F.end);}
+    if(t==='nap'){b=dt('at','Dormiu em',F.at)+dt('end','Acordou em',F.end)+(F.old?turnB(F.id,'Virou sono da noite'):'');}
     b+=`<label class="f">Observação (opcional)<input id="note" value="${E(F.note)}" maxlength="140" autocomplete="off"></label>`;
   }
   const title=F.mode==='baby'?'Dados do bebê':F.mode==='med'?'Editar remédio':t==='med'?(F.name&&!F.fresh?F.name:'Novo remédio'):t==='sleep'?'Dormiu':T[t].n;
@@ -589,7 +612,7 @@ async function save(){
         const x={type:f.type,at:f.at,end:null,kind:null,wakes:0,note:(f.note||'').trim(),medId:null,name:null,dose:null};
         if(f.type==='diaper')x.kind=f.kind;
         if(f.type==='feed')x.side=f.side||null;
-        if(f.type==='nap'||f.type==='sleep'){x.end=f.end||null;if(!x.end&&f.noEnd)x.noEnd=true;else x.noEnd=false;x.wakes=f.type==='sleep'?f.wakes:0}
+        if(f.type==='nap'||f.type==='sleep'){x.end=f.end||null;if(!x.end&&f.noEnd)x.noEnd=true;else x.noEnd=false;x.wakes=f.wakes}
         if(f.type==='med'){x.medId=f.medId||null;x.name=f.name.trim();x.dose=f.dose.trim()}
         const m=f.at.slice(0,7);await limit(putItems(m,{[f.id]:x}));
         if(f.m&&f.m!==m)await limit(putItems(f.m,{[f.id]:null}));
@@ -624,7 +647,7 @@ const A={
   copy:()=>navigator.clipboard.writeText(summary()).then(()=>toast('Resumo copiado'),()=>toast('Não foi possível copiar')),
   backup,giveSlot:d=>giveSlot(d.v),backSlot:d=>{const v=slots[d.v];if(v)restore(v.data)},laterSlot:d=>{const v=slots[d.v];putSlot(d.v,{...v,later:true}).then(render,()=>{})},
   pickFile:()=>$('file').click(),
-  cancel:()=>{if(!busy){F=null;drawForm()}},save,del,
+  cancel:()=>{if(!busy){F=null;drawForm()}},save,del,turn:d=>turn(d.id),
   side:d=>{F.side=d.v;drawForm()},kind:d=>{F.kind=d.v;drawForm()},mk:d=>{F.medKind=d.v;drawForm()},
   
   // "5 dias" conta a partir de hoje, com hoje incluído.
